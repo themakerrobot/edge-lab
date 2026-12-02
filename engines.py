@@ -856,9 +856,10 @@ class Embed:
                 try:
                     import openvino_tokenizers  # noqa: F401
                 except ImportError:
+                    want = "openvino-tokenizers==%s.*" % ".".join(ov.__version__.split(".")[:2])   # openvino 와 같은 판
                     raise RuntimeError(
-                        _t("openvino-tokenizers 가 설치돼 있지 않아요. "
-                        "venv 에서 pip install \"openvino-tokenizers==2026.2.*\" 를 하세요", "openvino-tokenizers isn't installed. In the venv run pip install \"openvino-tokenizers==2026.2.*\""))
+                        _t("openvino-tokenizers 가 설치돼 있지 않아요. venv 에서 pip install \"%s\" 를 하세요",
+                           "openvino-tokenizers isn't installed. In the venv run pip install \"%s\"") % want)
                 tcore = ov.Core()                 # 확장이 붙은 새 Core
                 try:                              # 먼저 만들어 둔 core 에도 붙여 둔다
                     core.add_extension(str(openvino_tokenizers._ext_path))
