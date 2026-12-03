@@ -236,6 +236,7 @@ class UserYolo:
     EXTS = (".onnx",)
     ED_NAMES_KEY = "easydetect.names"      # easydetect 가 .onnx 안에 넣는 이름표
     ED_CONF_KEY = "easydetect.conf"        # lab 이 검증 사진으로 고른 추천 확신도
+    ED_TASK_KEY = "easydetect.task"        # easydetect 0.8 부터 분류 모델(…-cls)에 "classify" 로 붙는다
 
     def __init__(self):
         self._cache = {}
@@ -307,6 +308,12 @@ class UserYolo:
             m = self._cache.get(full)
             if m is None:                              # 처음 쓸 때만 올린다
                 meta = self._onnx_meta(full)
+                # 분류 모델(easydetect 허브의 …-cls)은 상자를 내지 않는다 — 그대로 돌리면
+                # "unexpected model outputs [(1, 10)]" 같은 영어 오류만 나와 이유를 알 수 없다
+                if meta.get(self.ED_TASK_KEY) == "classify":
+                    raise ValueError(_t("분류 모델은 아직 쓸 수 없어요 — 사물 찾기 모델을 넣어 주세요: %s",
+                                        "Classification models can't be used yet — put an object detection model in instead: %s")
+                                     % os.path.basename(full))
                 if not self._is_easydetect(full, meta):
                     raise ValueError(_t("easydetect-lab 에서 받은 .onnx 만 쓸 수 있어요: %s\n"
                                      "(YOLO 모델은 더 이상 읽지 않아요 — easydetect-lab 에서 학습해 [Pibo 로 보내기] 로 받아 주세요)", "Only .onnx files from easydetect-lab can be used: %s\n(YOLO models are no longer read — train in easydetect-lab and get it with [Send to Pibo])")
