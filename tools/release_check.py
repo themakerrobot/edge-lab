@@ -316,7 +316,7 @@ def check_models():
             continue
         for lit in re.findall(r'["\']([\w./-]+\.(?:xml|task))["\']', read(py)):
             name = lit.split("/")[-1]
-            if name in MODEL_OPTIONAL:
+            if name in MODEL_OPTIONAL or lit.startswith("easydetect."):   # easydetect.task 는 .onnx 안의 이름표(파일 아님)
                 continue
             if not any(n.endswith(name) for n in need):
                 WARN.append("%s 가 부르는 모델이 check.py NEED 에 없음(없어도 되는 것인지 확인): %s" % (py, lit))
