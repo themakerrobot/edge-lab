@@ -45,7 +45,7 @@
     .dot.on { background: #3a9a55; } .dot.busy { background: #e0a030; box-shadow: 0 0 0 3px rgba(224,160,48,.25); }
     table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--line-mid); border-radius: 12px; overflow: hidden; font-size: .92rem; }
     th { text-align: left; font-weight: 400; font-size: .8rem; color: var(--ink-2); padding: 8px 12px; background: #faf6ee; border-bottom: 1px solid var(--line); }
-    td { padding: 8px 12px; border-bottom: 1px dashed rgba(74,63,46,.14); vertical-align: middle; }
+    td { padding: 8px 12px; border-bottom:1px solid var(--line-soft); vertical-align: middle; }
     tr:last-child td { border-bottom: 0; }
     td b { display: block; } td i { font-style: normal; font-size: .8rem; color: var(--ink-2); }
     .pill { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; font-family: Menlo, Consolas, monospace; font-size: .78rem; font-weight: 700; }
@@ -90,7 +90,7 @@
             up: "올라와 있음", lazy: "처음 쓸 때 올라와요", down: "아직 안 올라옴", busy: "방금 씀",
             now: "방금", sec: "{n}초 전", min: "{n}분 전", hr: "{n}시간 전", never: "—", upd: "3초마다 새로",
             foot: "NPU·GPU 사용률과 모델별 메모리는 보이지 않아요 — 드라이버가 알려 주지 않는 PC 가 있어서예요. 한 번 올라온 AI 는 끄기 전까지 메모리에 남아요.",
-            loading: "AI 를 준비하는 중이에요 — 끝나면 채워져요.",
+            loading: "AI 를 준비하는 중이에요 — 끝나면 채워져요.", fail: "아직 읽지 못했어요 — 3초마다 다시 물어봐요.",
             M: { vlm: ["말하는 AI · Gemma 3 4B", "대화 · 사진 보고 답하기 · 이야기 이어 쓰기"],
                  object: ["사물 찾기 · easydetect", "사물 · 사람 자세 · 영역"],
                  face: ["얼굴 분석", "찾기 · 나이·성별 · 감정 · 마스크"],
@@ -109,7 +109,7 @@
             up: "Loaded", lazy: "Loads on first use", down: "Not loaded yet", busy: "Just used",
             now: "just now", sec: "{n}s ago", min: "{n} min ago", hr: "{n} h ago", never: "—", upd: "refreshes every 3 s",
             foot: "NPU/GPU usage and per-model memory are not shown — some drivers do not report them. A loaded AI stays in memory until shutdown.",
-            loading: "The AI is getting ready — this fills in when it is done.",
+            loading: "The AI is getting ready — this fills in when it is done.", fail: "Couldn't read it yet — trying again every 3 s.",
             M: { vlm: ["Talking AI · Gemma 3 4B", "Talk · ask about photos · story writing"],
                  object: ["Object detection · easydetect", "Objects · human pose · segments"],
                  face: ["Face analysis", "Find · age/gender · emotion · mask"],
@@ -159,11 +159,13 @@
       $("foot").textContent = d.ready === false ? t("loading") : t("foot");
     }
 
+    function fail() { if (!$("rows").children.length) $("foot").textContent = t("fail"); }   // 한 번이라도 읽었으면 마지막 값을 그대로 둔다
+
     var timer = null;
     function load() {
       fetch("/system/tasks").then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.result === "ok") paint(j.data);
-      }).catch(function () {});
+        if (j && j.result === "ok") paint(j.data); else fail();
+      }).catch(fail);
     }
     function startPoll() { if (!timer) { load(); timer = setInterval(load, 3000); } }
     function stopPoll() { clearInterval(timer); timer = null; }

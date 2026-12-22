@@ -40,7 +40,7 @@
     .panel.side { flex: 0 0 270px; } .panel.main { flex: 1 1 auto; }
     .hint { font-size: var(--fs-side, 13px); color: var(--ink-2); }
     .st { font-weight: 700; font-size: var(--fs-head, 14px); color: var(--cyan-d); }
-    .sec { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1.5px dashed var(--line-mid); }
+    .sec { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top:1px solid var(--line-soft); }
     .sec[hidden] { display: none; }
     .seg { display: flex; border: 1px solid var(--line-mid); border-radius: var(--r-sm); overflow: hidden; }
     .seg button { flex: 1; border: 0; background: #fff; min-height: var(--tap, 48px); font-size: 1rem; font-weight: 600; cursor: pointer; }
@@ -82,6 +82,9 @@
     .kb .k.on { outline: 4px solid var(--pen-blue); outline-offset: 1px; background: var(--pen-blue); color: #fff; }
     .kb .k.on small { color: #dfe9ef; }
     .kb .k.dim { opacity: .35; }
+    /* 치는 곳 — 네모 테두리 대신 옅은 바탕으로 "여기에 치고 있다" 를 알린다 */
+    #keysView { border-radius: var(--r-lg); padding: 14px; }
+    #keysView:focus { outline: none; background: var(--accent-bg); }
     .kb .k.wide { width: 120px; font-size: .85rem; font-weight: 600; }
     .kb .k.space { width: 330px; font-size: .85rem; font-weight: 600; }
     .kb .r.last { justify-content: center; margin-left: 0; }

@@ -21,8 +21,6 @@
        넘어간다(lib/tokens.css 의 view-transition). 늦어도 DOMContentLoaded 에 풀린다. -->
   <link rel="expect" href="#el-built" blocking="render">
   <style>
-      { border-width:2px; }
-
     * { margin:0; padding:0; box-sizing:border-box; }
     body {
       display:flex; flex-direction:column; height:100dvh; overflow:hidden;
@@ -44,44 +42,65 @@
 
 
     /* .panel 과 특정도가 같으면 나중에 실리는 ui.css 가 이긴다 — 한 단계 올린다 */
-    .panel.side { flex:0 0 320px; }
+    .panel.side { flex:0 0 332px; }
     .panel.talk { flex:1 1 auto; min-width:0; }
     .body > * { flex:0 0 auto; }
 
     /* ----- 말풍선 ----- */
-    .msg { display:flex; gap: var(--sp-1, 4px); margin-bottom: var(--sp-3, 12px); align-items:flex-start; }
+    /* 말하는 쪽이 한눈에 갈리게 — AI 는 왼쪽 흰 말풍선(파이보), 나는 오른쪽 청록 말풍선.
+       이름표는 화면을 읽어 주는 프로그램에만 들린다(.me-mark). */
+    #log { gap:14px; padding:18px clamp(14px, 4vw, 56px); }
+    .msg { display:flex; gap:10px; align-items:flex-start; }
     .msg.me { flex-direction:row-reverse; }
-    .who { flex:0 0 auto; width:34px; display:flex; align-items:center; justify-content:center; }
-    .who img { width:30px; height:30px; object-fit:contain; }
-    .who .me-mark { font-size:.75rem; color:var(--ink-2); }
+    .who { flex:0 0 auto; width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+           background:var(--accent-bg); }
+    .who img { width:28px; height:28px; object-fit:contain; }
+    .msg.me .who { width:0; overflow:hidden; background:none; }
     .bubble {
-      max-width:min(78%, 720px); padding:10px 13px; border-radius:12px;
-      border:1px solid var(--line-mid); background:#fff; white-space:pre-wrap; word-break:break-word;
+      max-width:min(78%, 640px); padding:10px 14px; border-radius:4px 16px 16px 16px; font-size:15px; line-height:1.65;
+      border:1px solid var(--line-mid); background:#fff; white-space:pre-wrap;
     }
-    .msg.me .bubble { background:#eef4f7; border-color:var(--cyan); }
+    .msg.me .bubble { background:var(--accent); border-color:var(--accent); color:#fff; border-radius:16px 4px 16px 16px; }
+    .msg.me .bubble .thinking { color:#dce9ef; }
     .bubble img { max-width:220px; border-radius:8px; display:block; margin-bottom:7px; }
     .bubble .from { margin-top: var(--sp-1, 4px); font-size:.8rem; color:var(--ink-2);
-                    border-top:1px dashed var(--line); padding-top:6px; }
+                    border-top:1px solid var(--line-soft); padding-top:6px; }
     .bubble .from summary { cursor:pointer; font-weight:700; color:var(--cyan-d);
                             user-select:none; list-style:none; }
     .bubble .from summary::before { content:"\25B8  "; }        /* ▸ */
     .bubble .from[open] summary::before { content:"\25BE  "; }  /* ▾ */
     .bubble .from summary::-webkit-details-marker { display:none; }
-    .thinking { color:var(--ink-2); font-style:italic; }
-    .empty { color:var(--ink-2); font-size:.9rem; }
+    .thinking { color:var(--ink-2); }
+    .thinking.dots::after { content:""; display:inline-block; width:1.4em; text-align:left; animation:dots 1.2s steps(1) infinite; }
+    @keyframes dots { 0% { content:"."; } 33% { content:".."; } 66% { content:"..."; } }
 
     /* ----- 입력 ----- */
-    .ask { flex:0 0 auto; display:flex; gap:8px; padding:10px 12px;
-           border-top:1.5px dashed var(--line-mid); align-items:flex-end; }
-    .ask textarea { flex:1 1 auto; resize:none; height:44px; max-height:120px; line-height:1.4; }
+    .ask { flex:0 0 auto; display:flex; gap:8px; padding:10px 12px; background:var(--surface-2);
+           border-top:1px solid var(--line-soft); align-items:flex-end; }
+    .ask textarea { flex:1 1 auto; resize:none; height:44px; max-height:120px; line-height:1.4; padding:10px 14px; font-size:15px; }
+    .ask button { flex:0 0 auto; height:44px; font-weight:700; }
+    .ask #micBtn { width:44px; padding:0; display:grid; place-items:center; color:var(--accent-d); }
+    .ask #micBtn svg { width:20px; height:20px; }
+    .ask #micBtn.rec { background:var(--danger); border-color:var(--danger); color:#fff; }
+    .ask #send { min-width:84px; }
 
-    /* ----- 옆 칸 ----- */
-    .side .body { display:flex; flex-direction:column; gap:var(--sp-3, 12px); }
+    /* ----- 옆 칸 — 묶음마다 [이름 ─── 고르는 것] 한 줄, 그 아래 설명 ----- */
+    .side .panel-body { gap:12px; }
+    .side .sec { display:flex; flex-direction:column; gap:8px; padding-top:12px; }
+    .side .sec:first-child { padding-top:0; }
+    .side .sec .hint { font-size:13px; line-height:1.5; }
+    .side .row > .lbl { flex:0 0 auto; min-width:72px; white-space:nowrap; }
+    .side .row > select { flex:1 1 0; min-width:0; }
+    .side .row > .to-end { margin-left:auto; }
+    #voiceTry { width:36px; height:36px; padding:0; display:grid; place-items:center; }
+    #voiceTry svg { width:14px; height:14px; }
+    .side input#styleText { width:100%; font-size:13.5px; padding:7px 11px; }
+    .modal .card > b { font-size:16px; }
     .camwrap { border:1px solid var(--line-mid); border-radius: var(--r-sm);
                overflow:hidden; background:#000; }
     .camwrap video { width:100%; display:block; aspect-ratio:4/3; object-fit:cover; }
     .row { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
-    .lbl { font-weight:700; font-size:.9rem; }
+    .lbl { font-weight:700; font-size:14px; }
     .dbitem { display:flex; align-items:center; gap:7px; padding:6px 8px;
               border:1px solid var(--line-mid); border-radius: var(--r-sm); background:#fff;
               font-size:.86rem; }
@@ -92,8 +111,8 @@
     .modal { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none;
              align-items:center; justify-content:center; padding:20px; z-index:40; }
     .modal.show { display:flex; }
-    .modal .card { background:var(--box); border:2px solid var(--line-d);
-                   border-radius: var(--r-sm); padding:16px; width:min(620px,100%);
+    .modal .card { background:var(--box); border:1px solid var(--line-mid); box-shadow:var(--shadow-2);
+                   border-radius: var(--r-lg); padding:20px; width:min(620px,100%);
                    display:flex; flex-direction:column; gap:10px; }
     .modal textarea { width:100%; height:230px; resize:vertical; }
 
@@ -104,7 +123,7 @@
        여기는 이 화면에만 필요한 것만 남긴다. */
     @media (max-width: 1023px) {
       .side { flex:0 0 auto; }
-      .talk .body { min-height:50vh; }
+      .talk #log { min-height:50vh; }
     }
   </style>
   <link rel="stylesheet" href="/lib/ui.css">
@@ -132,15 +151,14 @@
         <span class="q"><span class="qnum">1</span><span class="qtext" id="txtQ1">이야기해요</span></span>
         <span class="hint" id="txtMode">그냥 대화</span>
         <span class="hint" id="ttsState"></span>
-        <span style="margin-left:auto;display:flex;gap:7px;">
-          <button class="sm" id="newTalk"><span id="txtNew">새 대화</span></button>
+        <span class="right">
+          <button id="newTalk"><span id="txtNew">새 대화</span></button>
         </span>
       </div>
       <div class="panel-body" id="log">
-        <div class="empty" id="txtEmpty">무엇이든 물어보세요. 사진을 켜면 사진을 보고 답해요.</div>
       </div>
       <div class="ask">
-        <button id="micBtn" title="말로 묻기 (4초)">&#127908;</button>
+        <button id="micBtn" title="말로 묻기 (4초)" aria-label="말로 묻기 (4초)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
         <textarea id="q" rows="1" placeholder="물어볼 말을 적어요"></textarea>
         <button class="primary" id="send"><span id="txtSend">보내기</span></button>
       </div>
@@ -150,52 +168,49 @@
     <div class="panel side">
       <div class="panel-head"><span class="q"><span class="qnum">2</span><span class="qtext" id="txtQ2">사진 · 자료</span></span></div>
       <div class="panel-body">
-        <div>
+        <div class="sec">
           <div class="row">
             <span class="lbl" id="txtCamTitle">사진</span>
-            <button class="sm" id="camBtn"><span id="txtCamOn">사진 켜기</span></button>
+            <button class="sm to-end" id="camBtn"><span id="txtCamOn">사진 켜기</span></button>
             <span class="hint" id="camState"></span>
           </div>
-          <div class="camwrap" id="camwrap" style="display:none;margin-top:8px;">
+          <div class="camwrap" id="camwrap" style="display:none;">
             <video id="cam" autoplay muted playsinline></video>
           </div>
-          <div class="hint" id="txtCamHint" style="margin-top:6px;">
+          <div class="hint" id="txtCamHint">
             켜면 물어볼 때 지금 보이는 화면을 함께 보내요.
           </div>
         </div>
 
-        <div style="border-top:1px dashed var(--line);padding-top:12px;">
+        <div class="sec">
           <div class="row">
             <span class="lbl" id="txtSndTitle">소리</span>
-            <label class="row" style="gap:5px;cursor:pointer;">
-              <input type="checkbox" id="ttsChk" style="width:16px;height:16px;padding:0;">
-              <span id="txtTts">답을 읽어주기</span>
+            <label class="row to-end" style="gap:7px;cursor:pointer;min-height:32px;">
+              <input type="checkbox" id="ttsChk" style="width:18px;height:18px;padding:0;">
+              <span id="txtTts" style="font-size:14px;">답을 읽어주기</span>
             </label>
           </div>
-          <div class="row" style="margin-top:7px;">
-            <span class="hint" id="txtVoice">목소리</span>
-            <select id="voiceSel" style="flex:1 1 auto;"></select>
-            <button class="sm" id="voiceTry" title="들어보기">&#9654;</button>
+          <div class="row">
+            <span class="lbl" id="txtVoice">목소리</span>
+            <select id="voiceSel"></select>
+            <button id="voiceTry" title="들어보기" aria-label="들어보기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
           </div>
         </div>
 
-        <div style="border-top:1px dashed var(--line);padding-top:var(--sp-2, 8px);">
+        <div class="sec">
           <div class="row">
             <span class="lbl" id="txtStyleTitle">말투</span>
-            <select id="styleSel" style="flex:1 1 auto;min-width:0;">
+            <select id="styleSel">
               <option value="" selected>그냥</option>
             </select>
           </div>
-          <input id="styleText" maxlength="200" placeholder="직접 적어도 돼요"
-                 style="width:100%;box-sizing:border-box;margin-top:var(--sp-1, 4px);
-                        font-family:inherit;font-size:.86rem;padding:5px 8px;
-                        border:1px solid var(--line-mid);border-radius: var(--r-sm);background:#fff;">
-          <div class="hint" id="txtStyleHint" style="margin:var(--sp-1, 4px) 0 0;">
+          <input id="styleText" maxlength="200" placeholder="직접 적어도 돼요">
+          <div class="hint" id="txtStyleHint">
             고르면 아래 칸에 적혀요. 고쳐 써도 되고, 처음부터 직접 적어도 돼요.
           </div>
         </div>
 
-        <div style="border-top:1px dashed var(--line);padding-top:var(--sp-2, 8px);">
+        <div class="sec">
           <div class="row">
             <span class="lbl" id="txtMemTitle">앞말 기억</span>
             <select id="memSel">
@@ -207,28 +222,28 @@
               <option value="99">모두</option>
             </select>
           </div>
-          <div class="hint" id="txtMemHint" style="margin:var(--sp-1, 4px) 0 0;">
+          <div class="hint" id="txtMemHint">
             앞서 주고받은 말을 함께 보내요. "그럼 왜?" 처럼 이어서 물을 때 쓰세요.
             사진이나 자료로 물을 때는 쓰지 않아요.
           </div>
         </div>
 
-        <div style="border-top:1px dashed var(--line);padding-top:var(--sp-2, 8px);">
+        <div class="sec">
           <div class="row">
             <span class="lbl" id="txtDbTitle">내 자료</span>
-            <button class="sm" id="dbAdd"><span id="txtDbAdd">자료 넣기</span></button>
-            <span style="margin-left:auto;display:flex;align-items:center;gap:5px;">
-              <span class="hint" id="txtTopk">찾을 조각</span>
-              <select id="topkSel">
-                <option>1</option><option>2</option><option>3</option>
-                <option selected>4</option><option>6</option><option>8</option>
-              </select>
-            </span>
-          </div>
-          <div class="hint" id="txtDbHint" style="margin:6px 0 8px;">
-            자료를 고르면 그 안에서 찾아 답해요. 없는 내용은 없다고 말해요.
+            <button class="sm to-end" id="dbAdd"><span id="txtDbAdd">자료 넣기</span></button>
           </div>
           <div id="dbList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="hint" id="txtDbHint">
+            자료를 고르면 그 안에서 찾아 답해요. 없는 내용은 없다고 말해요.
+          </div>
+          <div class="row" id="topkRow">
+            <span class="lbl" id="txtTopk">찾을 조각</span>
+            <select id="topkSel">
+              <option>1</option><option>2</option><option>3</option>
+              <option selected>4</option><option>6</option><option>8</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -293,12 +308,16 @@
       dbSample:"예시 자료 넣기",
       sampleTitle:"우리 반 이야기", sampleFilled:"예시 자료를 넣었어요. [만들기] 를 눌러요.",
       dbModalHint:"책이나 글을 붙여 넣거나, txt 파일을 골라요. AI 는 이 안에서만 찾아 답해요.",
-      cancel:"취소", save:"만들기", empty:"무엇이든 물어보세요. 사진을 켜면 사진을 보고 답해요.",
+      cancel:"취소", save:"만들기", emptyT:"무엇이든 물어보세요", empty:"아래에 적거나 마이크로 말해요. 하나 눌러서 시작해도 돼요.",
+      sugs:["하늘은 왜 파란가요?", "공룡은 왜 사라졌어요?", "로봇이 나오는 짧은 이야기를 해 줘"],
+      sugsPhoto:["사진에 무엇이 보이나요?", "이 사진으로 이야기를 만들어 줘"],
+      sugsDb:["이 자료는 무슨 내용이에요?", "가장 중요한 것 한 가지만 알려 줘"],
+      micTip:"말로 묻기 (4초)", voiceTip:"들어보기",
       ph:"물어볼 말을 적어요", dbTitlePh:"자료 이름 (예: 삼국지)", dbTextPh:"여기에 글을 붙여 넣어요",
       me:"나", ai:"AI",
       modePlain:"그냥 대화", modePhoto:"사진 보고 대화", modeDb:"자료에서 찾아 답하기",
       modeBoth:"사진 보고 · 자료에서 찾기",
-      thinking:"생각하는 중...", listening:"듣는 중... (4초)", sttFail:"잘 못 들었어요.",
+      thinking:"생각하는 중", listening:"듣는 중... (4초)", sttFail:"잘 못 들었어요.",
       askEmpty:"물어볼 말을 적어 주세요.",
       from:"찾은 곳", fromN:"곳", noDb:"아직 자료가 없어요.",
       dbNeedTitle:"자료 이름을 적어 주세요.", dbNeedText:"자료로 쓸 글을 넣어 주세요.",
@@ -337,12 +356,16 @@
       dbSample:"Use the sample",
       sampleTitle:"Our class story", sampleFilled:"Sample text is in. Press [Create].",
       dbModalHint:"Paste a text or pick a .txt file. The AI answers from this only.",
-      cancel:"Cancel", save:"Create", empty:"Ask me anything. Turn the photo on to ask about what you see.",
+      cancel:"Cancel", save:"Create", emptyT:"Ask me anything", empty:"Type below or use the microphone. Or start with one of these.",
+      sugs:["Why is the sky blue?", "Why did the dinosaurs disappear?", "Tell me a short story about a robot"],
+      sugsPhoto:["What do you see in the photo?", "Make up a story from this photo"],
+      sugsDb:["What is this material about?", "Tell me the one most important thing"],
+      micTip:"Ask by voice (4 s)", voiceTip:"Listen",
       ph:"Type your question", dbTitlePh:"Name (e.g. Three Kingdoms)", dbTextPh:"Paste the text here",
       me:"me", ai:"AI",
       modePlain:"plain talk", modePhoto:"talk about the photo", modeDb:"answer from material",
       modeBoth:"photo + material",
-      thinking:"thinking...", listening:"listening... (4s)", sttFail:"I could not hear it.",
+      thinking:"Thinking", listening:"listening... (4s)", sttFail:"I could not hear it.",
       askEmpty:"Type your question first.",
       from:"found in", fromN:" places", noDb:"No material yet.",
       dbNeedTitle:"Give the material a name.", dbNeedText:"Put in some text.",
@@ -474,7 +497,25 @@
     if (pickedDb) return T("modeDb");
     return T("modePlain");
   }
-  function paintMode() { $("txtMode").textContent = modeText(); }
+  function paintMode() { $("txtMode").textContent = modeText(); if ($("txtEmpty")) blank(); }
+
+  /* 빈 화면 — 무엇을 물을지 모르는 아이가 눌러서 바로 시작한다.
+     사진을 켰거나 자료를 골랐으면 그것에 어울리는 물음으로 바뀐다. */
+  function blank() {
+    let el = $("txtEmpty");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "blank"; el.id = "txtEmpty";
+      $("log").appendChild(el);
+      el.addEventListener("click", e => {
+        const b = e.target.closest(".sugs button");
+        if (b && !busy) { $("q").value = b.textContent; send(); }
+      });
+    }
+    const list = camStream ? T("sugsPhoto") : pickedDb ? T("sugsDb") : T("sugs");
+    el.innerHTML = '<img src="/assets/pibo-hello.png" alt=""><b>' + esc(T("emptyT")) + "</b><span>" + esc(T("empty")) + "</span>" +
+      '<div class="sugs">' + list.map(x => '<button type="button">' + esc(x) + "</button>").join("") + "</div>";
+  }
 
   /* ---------------- 말풍선 ---------------- */
   function bubble(who, html) {
@@ -483,7 +524,7 @@
     const wrap = document.createElement("div");
     wrap.className = "msg" + (who === "me" ? " me" : "");
     const face = who === "me"
-      ? '<span class="me-mark">' + T("me") + "</span>"
+      ? '<span class="me-mark" role="img" aria-label="' + T("me") + '"></span>'
       : '<img src="/assets/pibo-hello.png" alt="AI" title="' + T("ai") + '">';
     wrap.innerHTML = '<div class="who">' + face + '</div><div class="bubble">' + html + '</div>';
     $("log").appendChild(wrap);
@@ -544,6 +585,7 @@
     } catch (e) {}
     const box = $("dbList");
     box.innerHTML = "";
+    $("topkRow").style.display = list.length ? "" : "none";      // 자료가 있을 때만 뜻이 있는 설정
     if (!list.length) {
       box.innerHTML = '<span class="hint">' + T("noDb") + "</span>";
       pickDb(""); paintMode(); return;
@@ -594,17 +636,14 @@
   /* 예시 자료: 붙여 넣을 글이 없어도 바로 해 볼 수 있게 한 번 눌러 만든다 */
   async function addSample() {
     const state = $("dbState");
+    state.textContent = T("dbSaving");
     try {
-      state.textContent = T("dbSaving");
       const text = await (await fetch(LANG === "en" ? "/assets/sample-db.en.txt" : "/assets/sample-db.txt")).text();
       $("dbTitle").value = T("sampleTitle");   // 내용을 보여 주고 [만들기]를 누르게 한다
       $("dbText").value = text;
       state.textContent = T("sampleFilled");
-      return;
     } catch (e) {
-      alert(T("err") + " (" + (e.message || e) + ")");
-    } finally {
-      state.textContent = "";
+      state.textContent = T("err") + " (" + (e.message || e) + ")";
     }
   }
   $("dbSample").addEventListener("click", addSample);
@@ -612,8 +651,8 @@
   $("dbSave").addEventListener("click", async () => {
     const title = $("dbTitle").value.trim();
     const text = $("dbText").value.trim();
-    if (!title) { alert(T("dbNeedTitle")); return; }
-    if (!text) { alert(T("dbNeedText")); return; }
+    if (!title) { $("dbState").textContent = T("dbNeedTitle"); $("dbTitle").focus(); return; }
+    if (!text) { $("dbState").textContent = T("dbNeedText"); $("dbText").focus(); return; }
     $("dbSave").disabled = true; $("dbState").textContent = T("dbSaving");
     try {
       const fd = new FormData();
@@ -636,7 +675,6 @@
   });
 
   /* 목소리 목록은 서버에서 읽어 온다 — 여자 5 · 남자 5 */
-  const VOICE_KO = { F: "여자", M: "남자" };
   async function loadVoices() {
     let list = ["F1", "F2", "F3", "F4", "F5", "M1", "M2", "M3", "M4", "M5"];
     try {
@@ -648,8 +686,7 @@
     list.forEach(v => {
       const o = document.createElement("option");
       o.value = v;
-      o.text = (LANG === "en") ? (v[0] === "F" ? "female " : "male ") + v.slice(1)
-                               : (VOICE_KO[v[0]] || "") + " " + v.slice(1);
+      o.text = EL_voice(v);
       sel.appendChild(o);
     });
     try { sel.value = localStorage.getItem("vapi-voice") || list[0]; } catch (e) {}
@@ -707,8 +744,10 @@
   $("micBtn").addEventListener("click", async () => {
     if (busy) return;
     const box = bubble("me", '<span class="thinking">' + T("listening") + "</span>");
+    $("micBtn").classList.add("rec");
     try {
       const wav = await record(4);
+      $("micBtn").classList.remove("rec");
       const fd = new FormData();
       fd.append("uploadFile", new Blob([wav], { type: "audio/wav" }), "a.wav");
       const j = await (await fetch("/speech/stt?lang=" + (LANG === "en" ? "en" : "ko"),
@@ -721,6 +760,7 @@
     } catch (e) {
       box.innerHTML = esc(T("sttFail"));
     }
+    $("micBtn").classList.remove("rec");
   });
 
   async function record(seconds) {
@@ -770,7 +810,7 @@
     const shot = camStream ? snap() : null;
     bubble("me", (shot ? '<img src="' + shot + '" alt="">' : "") + esc(text));
     $("q").value = "";
-    const box = bubble("ai", '<span class="thinking">' + T("thinking") + "</span>");
+    const box = bubble("ai", '<span class="thinking dots">' + T("thinking") + "</span>");
     busy = true; $("send").disabled = true;
 
     try {
@@ -826,11 +866,7 @@
     /* 안내문은 하나뿐이어야 한다 — 예전에는 새 대화 때마다 같은 id 를 또 만들어서
        언어를 바꾸면 둘 중 하나만 바뀌었다. */
     $("log").innerHTML = "";
-    var _empty = document.createElement("div");
-    _empty.className = "empty";
-    _empty.id = "txtEmpty";
-    _empty.textContent = T("empty");
-    $("log").appendChild(_empty);
+    blank();
     turns.length = 0;                 // 앞말 기억도 함께 비운다 — 새 대화니까
     stopSpeak();
   });
@@ -855,7 +891,9 @@
     set("txtTopk", T("topk")); set("txtDbModalTitle", T("dbModalTitle"));
     set("txtDbModalHint", T("dbModalHint"));
     set("txtCancel", T("cancel")); set("txtSave", T("save"));
-    set("txtEmpty", T("empty"));
+    if (!$("log").children.length || $("txtEmpty")) blank();
+    $("micBtn").title = T("micTip"); $("micBtn").setAttribute("aria-label", T("micTip"));
+    $("voiceTry").title = T("voiceTip"); $("voiceTry").setAttribute("aria-label", T("voiceTip"));
     $("q").placeholder = T("ph");
     $("dbTitle").placeholder = T("dbTitlePh");
     $("dbText").placeholder = T("dbTextPh");

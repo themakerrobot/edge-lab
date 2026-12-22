@@ -72,6 +72,11 @@
     }
     /* 실행 · 정지는 한 자리 — 실행하는 동안(body.running) 정지 단추로 바뀐다 (블록 화면과 같다) */
     .panel-head #runButton, .panel-head #stopButton { min-width: 92px; padding: 0 16px; font-size: 14px; }
+    /* 도움말을 열어 칸이 좁아지면 글자를 빼고 아이콘만 — 머리표가 두 줄로 접히지 않게 (이름은 마우스를 올리면) */
+    .ed-panel, .out-panel { container-type: inline-size; }
+    @container (max-width: 640px) { #newButton .lbl, #saveButton .lbl, #loadButton .lbl { display: none; } }
+    @container (max-width: 560px) { .q:has(.runchip:not([hidden])) ~ .ph-tools #clearButton .lbl { display: none; } }
+    @container (max-width: 380px) { #guideButton .lbl, #clearButton .lbl { display: none; } }
     #stopButton { display: none; }
     body.running #runButton { display: none; }
     body.running #stopButton { display: inline-flex; }
@@ -80,8 +85,8 @@
       flex: 1 1 auto; height: auto; min-height: 0;
       font-family: "Menlo", "Consolas", ui-monospace, monospace;
       font-size: .95rem; line-height: 1.55;
-      border-top: 1px dashed var(--line);
     }
+    .CodeMirror-gutters { background: var(--surface-2); border-right: 1px solid var(--line-soft); }
     .cm-s-default .cm-keyword { color: var(--pen-blue-d); }
     .cm-s-default .cm-string { color: #b26a00; }
     .cm-s-default .cm-comment { color: #7c7264; }
@@ -117,7 +122,7 @@
     }
     .h-item .d { color: var(--ink-2); font-size: .82rem; margin-top: 2px; }
     .h-detail {
-      margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line);
+      margin-top: 7px; padding-top: 7px; border-top:1px solid var(--line-soft);
       font-size: 0.82rem; color: var(--ink); display: none;
     }
     .h-item.open .h-detail { display: block; }
@@ -149,15 +154,16 @@
 
     #output {
       flex: 1 1 auto; min-height: 0; overflow: auto;
-      margin: 0 12px 12px; padding: 12px;
+      margin: 12px 12px 8px; padding: 12px;
       background: #23292f; color: #dfe7ee; border-radius: var(--r-sm);
       font-family: "Menlo", "Consolas", ui-monospace, monospace;
       font-size: .87rem; line-height: 1.5; white-space: pre-wrap; word-break: break-all;
     }
+    #output:has(> .blank) { display: grid; }
     #output .err { color: #ff9a9a; }
     #output .sys { color: #8fd0a8; }
     #output.has-error { box-shadow: inset 0 0 0 2px #e5484d; }
-    #output .el-err { white-space: normal; word-break: normal; }
+    #output .el-err { white-space: normal; word-break: keep-all; }
     /* 실행 상태 칩 — 실행 중(경과 시간) · 끝남(걸린 시간) · 오류(코드) · 정지 (파이보 IDE 와 같은 뜻) */
     .runchip { margin-left: 10px; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700;
                font-family: Menlo, Consolas, ui-monospace, monospace; border: 1.5px solid currentColor; white-space: nowrap; }
@@ -170,7 +176,11 @@
     @media (prefers-reduced-motion: reduce) { .runchip.running { animation: none; } }
     .CodeMirror .el-errline { background: #ffe3e0; }
     .CodeMirror .el-errgutter { color: #e5484d; font-weight: 700; }
-    .hintline { margin: 0 12px 10px; color: var(--ink-2); font-size: .84rem; }
+    .hintline { margin: 0 12px 8px; color: var(--ink-2); font-size: 13px; }
+    .keys summary { cursor: pointer; font-weight: 600; width: max-content; }
+    .keys > div { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+    .keys kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 6px; border: 1px solid var(--line-mid);
+                border-bottom-width: 2px; border-radius: 5px; background: var(--surface-2); color: var(--ink); }
 
     /* ===== 예제/가이드 모달 ===== */
     .modal-bg {
@@ -179,24 +189,30 @@
     }
     .modal-bg.show { display: flex; }
     .modal {
-      width: min(720px, 92vw); max-height: 84vh; overflow: auto;
-      background: var(--box); border: 2px solid var(--line-d); border-radius: 6px; padding: 20px;
+      width: min(820px, 94vw); max-height: 88vh; overflow: hidden; display: flex; flex-direction: column;
+      background: var(--box); border-radius: 16px; box-shadow: var(--shadow-2);
     }
-    .modal h3 { font-family: var(--font-ui); color: var(--cyan-d); margin-bottom: var(--sp-2, 8px); }
+    .m-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line-soft); }
+    .m-head h3 { font-size: 17px; font-weight: 800; color: var(--ink); }
+    #exList, #workList { overflow-y: auto; min-height: 0; padding: 14px 18px 18px; display: grid; gap: 10px; }
+    #exList { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
     .ex-card {
-      border: 1px solid var(--line-mid); border-radius: var(--r-sm);
-      padding: 10px 12px; margin-bottom: var(--sp-1, 4px); cursor: pointer;
+      border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 12px 14px; cursor: pointer; background: #fff;
+      text-align: left; transition: border-color .12s, box-shadow .12s;
     }
-    .ex-card:hover { border-color: var(--pen-blue); background: var(--paper); }
+    .ex-card:hover { border-color: var(--accent); background: #fff; box-shadow: 0 4px 14px rgba(31, 95, 122, .12); }
     .ex-card b { color: var(--ink); }
-    .ex-card .del:hover { background: var(--pen-red); color: #fff; }
-    .ex-card .d { color: var(--ink-2); font-size: .86rem; }
+    #workList .ex-card { display: flex; align-items: center; }
+    .ex-card .del { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--danger); padding: 3px 10px; border-radius: var(--r-sm); }
+    .ex-card .del:hover { background: var(--danger); color: #fff; }
+    .ex-card .d { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
     .modal table { border-collapse: collapse; width: 100%; font-size: .88rem; }
     .modal th, .modal td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; }
     .modal th { background: var(--paper); font-family: var(--font-ui); }
     .modal code { background: var(--paper); padding: 1px 5px; border-radius: 3px;
                   font-family: "Menlo","Consolas",ui-monospace,monospace; font-size: .85em; }
-    .modal .close { float: right; }
+    .m-head .close { margin-left: auto; width: 34px; height: 34px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+    .m-head .close svg { width: 16px; height: 16px; }
   </style>
   <link rel="stylesheet" href="/lib/ui.css">
   <link rel="stylesheet" href="/lib/shell.css">
@@ -230,11 +246,11 @@
         <span id="curFile" style="font-size:.86rem;color:var(--ink-2);margin-left:8px;
               max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
         <div class="ph-tools">
-          <button id="newButton" title="Ctrl + Alt + N">새로 만들기</button>
-          <button id="saveButton">저장</button>
-          <button id="loadButton">불러오기</button>
+          <button id="newButton" class="btn-ghost" title="새로 만들기 (Ctrl + Alt + N)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg><span class="lbl">새로 만들기</span></button>
+          <button id="saveButton" class="btn-ghost" title="저장 (Ctrl + S)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="lbl">저장</span></button>
+          <button id="loadButton" class="btn-ghost" title="불러오기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">불러오기</span></button>
           <button id="runButton" class="btn-go" title="Ctrl + Enter"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span id="runLabel">실행</span></button>
-          <button id="stopButton" class="btn-stop" title="Esc">정지</button>
+          <button id="stopButton" class="btn-stop" title="Esc"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="lbl">정지</span></button>
         </div>
       </div>
       <textarea id="editor"></textarea>
@@ -245,19 +261,19 @@
       <div class="panel-head">
         <div class="q"><span class="qnum">2</span><span class="qtext" id="txtOutHead">결과를 확인해요</span><span class="runchip" id="runChip" hidden></span></div>
         <div class="ph-tools">
-          <button id="exampleButton">예제</button>
-          <button id="guideButton">가이드</button>
-          <button id="clearButton">지우기</button>
+          <button id="exampleButton" class="btn-primary"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">예제</span></button>
+          <button id="guideButton" class="btn-ghost" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg><span class="lbl">도움말</span></button>
+          <button id="clearButton" class="btn-ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span class="lbl">지우기</span></button>
         </div>
       </div>
-      <div id="stageWrap" style="display:none;margin:0 12px 8px;">
+      <div id="stageWrap" style="display:none;margin:12px 12px 0;">
         <img id="stageImg" alt="" style="width:100%;max-height:44vh;object-fit:contain;
              background:#fff;border:1px solid var(--line-mid);border-radius: var(--r-sm);">
         <div id="stageCap" style="font-size:0.82rem;color:var(--ink-2);margin-top:3px;"></div>
       </div>
-      <div id="output"></div>
-      <div class="hintline" id="txtHint">show() 결과는 위 칸에 나와요. input() 은 지원하지 않아요.</div>
-      <div class="hintline" id="keysHint" style="opacity:.85;">단축키 — Ctrl+Enter 실행 · Esc 정지 · Ctrl+/ 주석 · Alt+↑↓ 줄 옮기기 · Shift+Alt+↓ 줄 복제 · Ctrl+D 줄 지우기 · Ctrl+Space 자동완성 · Ctrl+S 저장</div>
+      <div id="output"><div class="blank dark" id="outEmpty"><img src="/assets/pibo-idea.png" alt=""><b id="txtOutEmptyT"></b><span id="txtOutEmpty"></span></div></div>
+      <div class="hintline" id="txtHint"></div>
+      <details class="hintline keys"><summary id="txtKeys">단축키</summary><div id="keysHint"></div></details>
     </div>
 
     <!-- 도움말 (열어 둔 채로 코딩) -->
@@ -265,7 +281,7 @@
       <div class="panel-head">
         <div class="q"><span class="qnum">3</span><span class="qtext" id="txtHelpHead">도움말</span></div>
         <div class="ph-tools">
-          <button id="helpClose" title="닫기">✕</button>
+          <button id="helpClose" class="btn-ghost" title="닫기" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
       </div>
       <input id="helpSearch" placeholder="찾기 (예: 얼굴, 소리)">
@@ -282,8 +298,8 @@
   <!-- 저장한 작품 모달 -->
   <div class="modal-bg" id="workModal">
     <div class="modal">
-      <button class="close" onclick="document.getElementById('workModal').classList.remove('show')">✕</button>
-      <h3 id="txtWorkTitle">저장한 작품</h3>
+      <div class="m-head"><h3 id="txtWorkTitle">저장한 작품</h3>
+      <button class="close" aria-label="닫기" onclick="document.getElementById('workModal').classList.remove('show')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div id="workList"></div>
     </div>
   </div>
@@ -291,8 +307,8 @@
   <!-- 예제 모달 -->
   <div class="modal-bg" id="exModal">
     <div class="modal">
-      <button class="close" onclick="document.getElementById('exModal').classList.remove('show')">✕</button>
-      <h3 id="txtExTitle">예제 프로그램</h3>
+      <div class="m-head"><h3 id="txtExTitle">예제 프로그램</h3><span class="hint" id="txtExHint"></span>
+      <button class="close" aria-label="닫기" onclick="document.getElementById('exModal').classList.remove('show')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div id="exList"></div>
     </div>
   </div>
@@ -315,12 +331,14 @@
         eyebrow: "파이썬으로 AI를 불러 봐요 · 인터넷 없이 내 컴퓨터에서",
         langBtn: "EN",
         edHead: "파이썬 코드를 써요", outHead: "결과를 확인해요",
-        guide: "도움말", guideOff: "도움말 ✕", example: "예제", save: "저장", load: "불러오기",
+        guide: "도움말", example: "예제", save: "저장", load: "불러오기",
         newCode: "새로 만들기",
         askNew: "쓰던 코드를 지우고 새로 시작할까요?",
         askOpen: "지금 코드를 내려놓고 ‘{n}’ 을(를) 열까요? 저장 안 한 코드는 사라져요.",
         keysTitle: "단축키",
-        keysBody: "Ctrl+Enter 실행 · Esc 정지 · Ctrl+/ 주석 · Alt+↑↓ 줄 옮기기 · Shift+Alt+↓ 줄 복제 · Ctrl+D 줄 지우기 · Ctrl+Space 자동완성 · Ctrl+S 저장",
+        keys: [["Ctrl+Enter", "실행"], ["Esc", "정지"], ["Ctrl+S", "저장"], ["Ctrl+Space", "자동완성"], ["Ctrl+/", "주석"], ["Alt+↑ ↓", "줄 옮기기"], ["Shift+Alt+↓", "줄 복제"], ["Ctrl+D", "줄 지우기"]],
+        outEmptyT: "실행하면 여기에 결과가 나와요", outEmpty: "print() 는 글로, show() 는 그림으로 보여 줘요. 무엇을 쓸지 모르겠으면 [예제]를 열어 봐요.",
+        exHint: "누르면 지금 코드가 예제로 바뀌어요.",
         helpHead: "도움말", helpMore: "기능 이름 · 종류 표 보기", helpSearch: "찾기 (예: 얼굴, 소리)",
         put: "넣기", detail: "설명", noHit: "찾는 것이 없어요.",
         argsK: "넣는 것", retK: "돌려주는 것", exK: "예시 (눌러서 넣기)",
@@ -328,7 +346,7 @@
         g_sound: "소리", g_flow: "반복 · 조건", g_result: "결과 다루기", g_data: "시간 · 기록", g_face: "얼굴 등록",
         run: "실행", running: "실행 중...", stop: "정지", clear: "지우기",
         newFile: "새 파일", openedAs: "불러왔어요: ", runStateK: "상태", stReady: "준비됨", stRun: "실행 중", stDone: "끝남", stStop: "정지됨",
-        hint: "show() 결과는 위 칸에 나와요. input() 은 지원하지 않아요.",
+        hint: "input() 은 아직 쓸 수 없어요.",
         exTitle: "예제 프로그램", guideTitle: "themaker 함수 가이드",
         savePrompt: "저장할 이름을 입력하세요", loadPrompt: "불러올 작품 번호를 입력하세요",
         workTitle: "저장한 작품", savedAs: "저장했어요 · ", del: "삭제", delAsk: "지울까요? ",
@@ -350,8 +368,10 @@
         askNew: "Clear what you wrote and start over?",
         askOpen: "Put the current code away and open ‘{n}’? Unsaved code will be lost.",
         keysTitle: "Shortcuts",
-        keysBody: "Ctrl+Enter run · Esc stop · Ctrl+/ comment · Alt+↑↓ move line · Shift+Alt+↓ duplicate · Ctrl+D delete line · Ctrl+Space autocomplete · Ctrl+S save",
-        guide: "Help", guideOff: "Help ✕", example: "Examples", save: "Save", load: "Load",
+        keys: [["Ctrl+Enter", "run"], ["Esc", "stop"], ["Ctrl+S", "save"], ["Ctrl+Space", "autocomplete"], ["Ctrl+/", "comment"], ["Alt+↑ ↓", "move line"], ["Shift+Alt+↓", "duplicate"], ["Ctrl+D", "delete line"]],
+        outEmptyT: "Your result shows up here", outEmpty: "print() writes text and show() draws a picture. Not sure what to write? Open [Examples].",
+        exHint: "Picking one replaces your current code.",
+        guide: "Help", example: "Examples", save: "Save", load: "Load",
         helpHead: "Help", helpMore: "Kinds & tables", helpSearch: "search (e.g. face, sound)",
         put: "insert", detail: "what?", noHit: "Nothing found.",
         argsK: "takes", retK: "returns", exK: "example (click to insert)",
@@ -359,7 +379,7 @@
         g_sound: "Sound", g_flow: "Repeat · If", g_result: "Use results", g_data: "Time · records", g_face: "Face ID",
         run: "Run", running: "Running...", stop: "Stop", clear: "Clear",
         newFile: "new file", openedAs: "opened: ", runStateK: "state", stReady: "ready", stRun: "running", stDone: "done", stStop: "stopped",
-        hint: "show() draws above. input() is not supported.",
+        hint: "input() can't be used yet.",
         exTitle: "Example programs", guideTitle: "themaker functions",
         savePrompt: "Name to save as", loadPrompt: "Enter the number of the work to load",
         workTitle: "Saved works", savedAs: "Saved · ", del: "delete", delAsk: "Delete? ",
@@ -600,8 +620,11 @@ show(img, r)                # show the result (boxes are drawn)
 
     document.getElementById("runButton").onclick = run;
     document.getElementById("stopButton").onclick = stop;
+    /* 빈 결과 칸 안내 — 실행하면 걷히고, [지우기] 를 누르면 다시 나온다 */
+    const outEmpty = document.getElementById("outEmpty");
     document.getElementById("clearButton").onclick = () => {
-      out.textContent = "";
+      out.textContent = ""; out.classList.remove("has-error");
+      if (!SID) { out.appendChild(outEmpty); setState("stReady"); applyLang(); }
       document.getElementById("stageWrap").style.display = "none";
     };
 
@@ -687,7 +710,7 @@ show(img, r)                # show the result (boxes are drawn)
       box.innerHTML = "";
       if (!list.length) {
         const e = document.createElement("div");
-        e.className = "h-item"; e.textContent = t("noWorks");
+        e.className = "hint"; e.textContent = t("noWorks");
         box.appendChild(e);
       }
       list.forEach(w => {
@@ -697,8 +720,6 @@ show(img, r)                # show the result (boxes are drawn)
         d.querySelector("b").textContent = w.name;
         const del = d.querySelector(".del");
         del.textContent = t("del");
-        del.style.cssText = "float:right;font-size:0.82rem;color:var(--pen-red);"
-          + "border:1px solid var(--pen-red);border-radius:3px;padding:1px 6px;";
         del.onclick = async ev => {
           ev.stopPropagation();
           if (!confirm(t("delAsk") + w.name)) return;
@@ -1425,8 +1446,8 @@ print("Full check done!")
       box.innerHTML = "";
       EXAMPLES.forEach(ex => {
         const [title, desc] = LANG === "en" ? ex.en : ex.ko;
-        const div = document.createElement("div");
-        div.className = "ex-card";
+        const div = document.createElement("button");
+        div.className = "ex-card"; div.type = "button";
         div.innerHTML = `<b>${title}</b><div class="d">${desc}</div>`;
         div.onclick = () => {
           if (!confirm(t("confirmReplace"))) return;
@@ -1931,7 +1952,7 @@ Relative paths resolve from <code>models\\pycode</code>. cv2 and numpy work as u
       const btn = document.getElementById("guideButton");
       p.classList.toggle("open", open);
       btn.classList.toggle("on", open);
-      btn.textContent = open ? t("guideOff") : t("guide");
+      btn.setAttribute("aria-expanded", open);
       if (open) {
         document.getElementById("guideBody").innerHTML = GUIDE[LANG] || GUIDE.ko;
         renderHelp(document.getElementById("helpSearch").value);
@@ -2055,15 +2076,17 @@ Relative paths resolve from <code>models\\pycode</code>. cv2 and numpy work as u
     /* =============================== 언어 적용 =============================== */
     function applyLang() {
       document.title = t("titleTag");
-      const set = (id, k) => { const el = document.getElementById(id); if (el) el.textContent = t(k); };
+      const set = (id, k) => { const el = document.getElementById(id); if (!el) return; const l = el.querySelector(".lbl"); (l || el).textContent = t(k); if (l) el.setAttribute("aria-label", t(k)); };   // 아이콘이 있는 단추는 글자만
       set("txtEdHead", "edHead"); set("txtOutHead", "outHead");
-      const helpOpen = document.getElementById("helpPanel").classList.contains("open");
-      document.getElementById("guideButton").textContent = t(helpOpen ? "guideOff" : "guide");
+      set("guideButton", "guide"); set("txtExHint", "exHint");
+      set("txtOutEmptyT", "outEmptyT"); set("txtOutEmpty", "outEmpty");
       set("exampleButton", "example");
       set("newButton", "newCode");
       set("saveButton", "save"); set("loadButton", "load");
-      const kb = document.getElementById("keysHint");
-      if (kb) kb.textContent = t("keysTitle") + " — " + t("keysBody");
+      [["newButton", "newCode", " (Ctrl + Alt + N)"], ["saveButton", "save", " (Ctrl + S)"], ["loadButton", "load", ""], ["guideButton", "guide", ""], ["clearButton", "clear", ""]]
+        .forEach(b => { document.getElementById(b[0]).title = t(b[1]) + b[2]; });
+      set("txtKeys", "keysTitle");
+      document.getElementById("keysHint").innerHTML = t("keys").map(k => "<span><kbd>" + k[0] + "</kbd> " + k[1] + "</span>").join("");
       set("stopButton", "stop"); set("clearButton", "clear");
       set("txtHint", "hint"); set("txtExTitle", "exTitle");
       set("txtHelpHead", "helpHead"); set("txtHelpMore", "helpMore");
@@ -2086,6 +2109,12 @@ Relative paths resolve from <code>models\\pycode</code>. cv2 and numpy work as u
       localStorage.setItem("vapiLang", LANG);
       applyLang();
     };
+    /* 창 밖을 누르거나 Esc 로 닫는다 */
+    document.querySelectorAll(".modal-bg").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("show"); }));
+    document.addEventListener("keydown", e => {
+      const m = e.key === "Escape" && document.querySelector(".modal-bg.show");
+      if (m) { m.classList.remove("show"); e.stopPropagation(); e.preventDefault(); }
+    }, true);
     applyLang();
   </script>
   <script src="/lib/usage.js" data-page="code"></script>

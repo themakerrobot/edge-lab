@@ -113,6 +113,7 @@ def pycode_run(code: str = Body(..., embed=True), lang: str = "ko"):
     env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONUNBUFFERED"] = "1"
+    env.setdefault("OPENCV_LOG_LEVEL", "SILENT")   # 웹캠이 없을 때 OpenCV 가 쏟는 영어 경고 — 오류 카드가 같은 뜻을 쉬운 말로 보여 준다
     env["THEMAKER_SID"] = sid          # show() 가 결과를 화면으로 보내는 통로
     env["THEMAKER_LANG"] = "en" if str(lang).startswith("en") else "ko"   # 화면 언어 = AI 이름 언어
 

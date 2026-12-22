@@ -121,7 +121,7 @@
     #stageEmpty[hidden] { display: none; }
     #stageEmpty img { width: 22%; max-width: 120px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .35)); }
     #stageEmpty b { font-size: 17px; font-weight: 800; color: #fff; }
-    #stageEmpty span { font-size: 13px; color: #c9c6bf; }
+    #stageEmpty > span { font-size: 13px; color: #c9c6bf; }
     #stageEmpty button { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px;
                          padding: 8px 16px; border-radius: var(--r-sm); font-weight: 700; }
     .stage video, .stage canvas, .stage img.shot {
@@ -203,7 +203,7 @@
                 white-space: pre-wrap; max-height: 260px; overflow: auto; background: #fbfaf7; }
 
     /* 예제 창 — 그림 · 수준 · 배우는 개념이 보이는 카드 */
-    #exModal { position: fixed; inset: 0; z-index: 50; background: rgba(28, 30, 38, .45); backdrop-filter: blur(2px);
+    #exModal { position: fixed; inset: 0; z-index: 90;   /* Blockly 서랍이 70 — 그보다 낮으면 서랍이 어두운 막 위로 뚫고 나온다 */ background: rgba(28, 30, 38, .45); backdrop-filter: blur(2px);
                align-items: center; justify-content: center; }
     .ex-dlg { width: min(820px, 94vw); max-height: 88vh; display: flex; flex-direction: column; background: #fff;
               border-radius: 16px; box-shadow: var(--shadow-2); overflow: hidden; }
@@ -3633,6 +3633,9 @@ def texts_of(result):
   document.getElementById("exClose").addEventListener("click", () =>
     exModal.style.display = "none");
   exModal.addEventListener("click", e => { if (e.target === exModal) exModal.style.display = "none"; });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && exModal.style.display !== "none") { exModal.style.display = "none"; e.stopPropagation(); }
+  }, true);
 
   /* ---------------- 언어 전환 ---------------- */
   /* 지금 고치는 블록 작품 이름. 언어 적용이 이 값을 먼저 읽으므로 위쪽에서 선언한다
@@ -3776,6 +3779,10 @@ def texts_of(result):
     /* 첫 프레임이 올 때까지 — 안 기다리면 검은 사진이 찍힌다 */
     for (let i = 0; i < 40 && !cam.videoWidth; i++) await sleep(50);
     if (!cam.videoWidth) throw fail("m_camNotReady");
+    /* 크기를 안 것과 그림이 온 것은 다르다 — 화면에 실제로 그려진 장면이 두 번 올 때까지 (못 세는 브라우저 · 멈춘 카메라면 1초까지만) */
+    for (let i = 0; i < 2; i++) {
+      await Promise.race([sleep(500), new Promise(ok => cam.requestVideoFrameCallback ? cam.requestVideoFrameCallback(ok) : setTimeout(ok, 120))]);
+    }
   }
   function stopCam() {
     const s = cam.srcObject;

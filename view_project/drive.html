@@ -45,13 +45,13 @@
     .panel.side { flex: 0 0 280px; } .panel.road { flex: 1 1 auto; } .panel.out { flex: 0 0 300px; }
     .st { font-weight: 700; font-size: var(--fs-head, 14px); color: var(--cyan-d); }
     .hint { font-size: var(--fs-side, 13px); color: var(--ink-2); }
-    .sec { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1.5px dashed var(--line-mid); }
+    .sec { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top:1px solid var(--line-soft); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .num { font-family: Menlo, Consolas, monospace; font-size: var(--fs-mono, 13px); }
 
     /* 트랙 고르기 */
     .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .pick button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 6px 4px; text-align: center;
+    .pick button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 56px; padding: 4px; text-align: center;
                    border: 1px solid var(--line-mid); border-radius: var(--r-sm); background: #fff; cursor: pointer; font-size: .9rem; position: relative; }
     .pick button b { font-weight: 600; line-height: 1.2; }
     .pick button small { position: absolute; top: 3px; right: 5px; font-size: 11px; color: var(--pen-red); font-weight: 700; }
@@ -104,7 +104,7 @@
     .board .ln { display: grid; grid-template-columns: 18px 1fr; column-gap: 6px; align-items: center; }
     .board .ln b { font-weight: 600; } .board .ln .d { grid-column: 2; color: var(--ink-2); }
     .board svg { width: 16px; height: 16px; display: block; }
-    .board .tot { font-weight: 700; color: var(--cyan-d); padding-top: 4px; border-top: 1px dashed var(--line); }
+    .board .tot { font-weight: 700; color: var(--cyan-d); padding-top: 4px; border-top:1px solid var(--line-soft); }
     .board .ok { color: var(--go); } .board .no { color: var(--bad); }
 
     /* 배우기 */

@@ -47,7 +47,7 @@
     .keys .op { background: #f6e3cf; color: #9a4a12; border-color: #d9a878; }
     .keys .op.on { background: #d07a3e; color: #fff; }
     .keys .eq { background: var(--pen-blue); border-color: var(--pen-blue-d); color: #fff; }
-    .tapelist { display: flex; flex-direction: column; gap: 6px; }
+    .tapelist { display: flex; flex-direction: column; gap: 6px; flex: 1 0 auto; }
     .tapelist button { text-align: right; border: 1px solid var(--line-mid); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer;
                        font-family: Menlo, Consolas, monospace; font-size: 1rem; }
     .tapelist button b { display: block; font-size: 1.3rem; }
@@ -249,7 +249,7 @@
     function paintTape() {
       $("tape").innerHTML = tape.length ? tape.map(function (x, i) {
         return '<button type="button" data-i="' + i + '">' + x.ex.replace(/</g, "&lt;") + "<b>" + group(x.v) + "</b></button>";
-      }).join("") : '<div class="hint">' + t("none") + "</div>";
+      }).join("") : '<div class="blank"><img src="/assets/pibo-idea.png" alt=""><span>' + t("none") + "</span></div>";
     }
 
     var KEYS = [["C", "fn", "AC"], ["back", "fn", "⌫"], ["%", "fn", "%"], ["/", "op", "÷"],

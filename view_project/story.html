@@ -139,7 +139,7 @@
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
     function voiceOpts(sel) {
-      return VOICES.map(function (v) { return '<option' + (v === sel ? " selected" : "") + ">" + esc(v) + "</option>"; }).join("");
+      return VOICES.map(function (v) { return '<option value="' + esc(v) + '"' + (v === sel ? " selected" : "") + ">" + esc(EL_voice(v)) + "</option>"; }).join("");
     }
     function paintCast() {
       $("cast").innerHTML = S.cast.map(function (c, i) {

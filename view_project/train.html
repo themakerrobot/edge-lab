@@ -77,7 +77,9 @@
     .head { display: flex; align-items: center; gap: var(--sp-2, 6px); flex-wrap: wrap; margin-bottom: var(--sp-2, 8px); }
     .head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .sect { display: flex; flex-direction: column; }
-    .sect + .sect { border-top: 1px dashed var(--line); padding-top: var(--sp-2, 8px); }
+    .sect + .sect { border-top:1px solid var(--line-soft); padding-top: 12px; }
+    .sect.closed .head { margin-bottom: 0; }
+    .right.end { width: 100%; }
 
     /* ----- 버튼 ----- */
     button, select, input[type=text], input[type=number] {
@@ -91,8 +93,9 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn.primary { background: var(--pen-blue); border-color: var(--pen-blue-d); color: #fff; }
     .btn.primary:hover:not(:disabled) { background: var(--pen-blue-d); }
-    .btn.danger { border-color: var(--pen-red); color: var(--pen-red); }
-    .btn.sm { padding: 4px 9px; font-size: .84rem; }
+    .btn.danger { color: var(--danger); }
+    .btn.sm { padding: 5px 11px; font-size: 13px; }
+    .btn.quiet { border-color: transparent; background: transparent; }        /* 지우는 것은 뒤로 물러나 있게 */
     input[type=text], input[type=number] {
       border: 1px solid var(--line-mid); border-radius: var(--r-sm); padding: 6px 9px; background: #fff;
     }
@@ -102,12 +105,12 @@
     .classes { display: flex; flex-direction: column; gap: 10px; }
     .cls {
       border: 1px solid var(--line-mid);
-      border-radius: var(--r-sm); background: #fff; overflow: hidden;
+      border-radius: var(--r-lg); background: #fff; overflow: hidden;
     }
-    .cls.active { border-color: var(--cyan); box-shadow: 0 0 0 2px #d5f0fa inset; }
+    .cls.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .cls .ch {
       display: flex; align-items: center; gap: 8px; padding: var(--sp-1, 4px) 10px;
-      border-bottom: 1px dashed var(--line); background: #fafdff;
+      border-bottom:1px solid var(--line-soft); background: var(--surface-2);
     }
     .cls .ch .name { font-weight: 700; flex: 1 1 auto; min-width: 0; }
     .cls .ch .name input { width: 100%; border: none; background: transparent; font-weight: 700; padding: 2px; }
@@ -116,22 +119,26 @@
       font-size: 0.82rem; color: #fff; background: var(--line-d);
       border-radius: 10px; padding: 1px 8px; font-weight: 700;
     }
-    .cls .cb { padding: var(--sp-1, 4px) 10px; display: flex; flex-direction: column; gap: var(--sp-1, 4px); }
+    .cls.active .ch { background: var(--accent-bg); }
+    .cls .cb { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
     .grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
       gap: 4px; max-height: 128px; overflow-y: auto;
-      border: 1px dashed var(--line); border-radius: 4px; padding: 4px; min-height: 46px;
+      background: var(--surface-2); border-radius: var(--r-sm); padding: 6px; min-height: 46px;
     }
     .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; display: block; }
     .grid .empty { grid-column: 1/-1; color: var(--ink-2); font-size: 0.82rem; text-align: center; padding: 10px 0; }
     .cls .tools { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* ----- 웹캠 ----- */
-    .camrow { display: flex; gap: var(--sp-3, 12px); flex-wrap: wrap; align-items: flex-start; }
+    .camrow { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
     .cambox {
-      flex: 0 0 320px; border: 1px solid var(--line-mid); border-radius: var(--r-sm);
-      overflow: hidden; background: #000; position: relative;
+      flex: 0 0 min(320px, 48%); border-radius: var(--r-lg);
+      overflow: hidden; background: #1d1f26; position: relative;
     }
+    .cambox #camIdle { position: absolute; inset: 0; margin: 0; max-width: none; padding: 10px;
+                       background: radial-gradient(circle at 50% 40%, #2a2d36 0%, #1d1f26 70%); }
+    .cambox.live #camIdle { display: none; }
     .cambox video { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; }
     .cambox #overlay {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -151,15 +158,14 @@
     }
     .cambox.poseOn .pose { display: block; }
     .cambox.poseOn.handOk .pose { background: rgba(31, 95, 122,.92); }
-    .camside { flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; }
+    .camside { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 
     /* ----- 진행바 ----- */
-    .bar { height: 12px; background: #e6eef6; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .bar { height: 10px; background: #e6eef2; border-radius: 10px; overflow: hidden; }
     .bar > i { display: block; height: 100%; width: 0; background: var(--cyan); transition: width .2s; }
     .log {
-      font-family: 'Consolas', 'D2Coding', monospace; font-size: 0.82rem; color: var(--ink-2);
-      background: #f7fafd; border: 1px dashed var(--line); border-radius: 4px;
-      padding: 6px 8px; max-height: 96px; overflow-y: auto; white-space: pre-wrap;
+      font-size: 13px; color: var(--ink-2); background: var(--surface-2); border-radius: var(--r-sm);
+      padding: 8px 11px; max-height: 96px; overflow-y: auto; white-space: pre-wrap;
     }
 
     /* ----- 예측 막대 ----- */
@@ -197,7 +203,7 @@
     .neighbors figcaption { font-size: 0.82rem; text-align: center; padding: 2px 1px; line-height: 1.3; }
     .privacy { display: flex; align-items: center; gap: 7px; margin-top: 6px;
                font-size: .82rem; color: var(--ink-2); }
-    .privacy .lock { color: var(--cyan-d); font-size: 1rem; }
+    .privacy .lock { color: var(--cyan-d); flex: 0 0 auto; }
 
     /* ----- 파이보 말풍선 ----- */
     .say { display: flex; align-items: center; gap: 10px; margin-top: var(--sp-2, 8px); }
@@ -230,7 +236,7 @@
     .score .pb { flex: 1 1 auto; height: 13px; background: #e6eef6; border-radius: 7px; overflow: hidden; }
     .score .pb > i { display: block; height: 100%; background: var(--cyan); }
     .score .row.bad .pb > i { background: var(--pen-red); }
-    .score .sc { flex: 0 0 60px; font-size: .82rem; color: var(--ink-2); }
+    .score .sc { flex: 0 0 84px; white-space: nowrap; font-size: .82rem; color: var(--ink-2); }
     .wrong { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
              gap: 6px; margin-top: var(--sp-1, 4px); }
     .wrong figure { border: 1.5px solid var(--pen-red); border-radius: 4px; overflow: hidden; background: #fff; }
@@ -243,13 +249,9 @@
     .lab ul { margin: 6px 0 0 18px; font-size: .88rem; color: var(--ink-2); }
     .lab li { margin: 2px 0; }
     .lab .trophy { margin-top: var(--sp-1, 4px); font-weight: 700; color: var(--pen-red); }
-    .modeSw { display: inline-flex; border: 1px solid var(--line-mid); border-radius: 999px; overflow: hidden;
-              height: 32px; box-sizing: border-box; }
-    .modeSw button {
-      border: none; border-radius: 0; padding: 5px 12px; font-size: .85rem;
-      background: #fff; color: var(--ink-2); cursor: pointer;
-     min-height: 0; height: 100%; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
-    .modeSw button.on { background: var(--cyan); color: #fff; font-weight: 700; }
+    /* 무엇으로 배울까 — 칸 폭을 똑같이 나눠 한 줄로 */
+    #modeSw { display: flex; margin-bottom: 12px; }
+    #modeSw button { flex: 1 1 0; min-height: 32px; padding: 0 6px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
 
     /* 좁은 화면 — 기준은 lib/tokens.css 주석의 네 개뿐이다(md 1023 / sm 639).
        전에는 페이지마다 560/860/900/960/980/1200 이 섞여 있어, 같은 창 폭에서
@@ -260,6 +262,7 @@
       .panel, .panel-body { overflow: visible; }
       .cambox { flex: 1 1 100%; }
     }
+    @media (max-width: 639px) { #modeSw { flex-wrap: wrap; } #modeSw button { flex: 1 1 30%; } }
   </style>
   <link rel="stylesheet" href="/lib/ui.css">
   <link rel="stylesheet" href="/lib/shell.css">
@@ -304,15 +307,7 @@
     <div class="panel right">
       <div class="panel-head">
         <span class="q"><span class="qnum">2</span><span class="qtext" id="txtQ2">사진을 모아요</span></span>
-        <span class="right" style="margin-left:auto;display:flex;gap:10px;align-items:center;">
-          <span class="modeSw" id="modeSw">
-            <button data-kind="image" class="on" id="txtModeImage">사진</button>
-            <button data-kind="pose" id="txtModePose">손모양</button>
-            <button data-kind="hand2" id="txtModeHand2">두 손</button>
-            <button data-kind="face" id="txtModeFace">표정</button>
-            <button data-kind="body_up" id="txtModeUp">상반신</button>
-            <button data-kind="body" id="txtModeBody">전신</button>
-          </span>
+        <span class="right">
           <span class="hint" id="txtQ2Hint">클래스마다 30장쯤 모으면 좋아요</span>
         </span>
       </div>
@@ -320,9 +315,19 @@
 
         <!-- 2 : 샘플 모으기 -->
         <div class="sect">
+          <div class="seg" id="modeSw">
+            <button data-kind="image" class="on" id="txtModeImage">사진</button>
+            <button data-kind="pose" id="txtModePose">손모양</button>
+            <button data-kind="hand2" id="txtModeHand2">두 손</button>
+            <button data-kind="face" id="txtModeFace">표정</button>
+            <button data-kind="body_up" id="txtModeUp">상반신</button>
+            <button data-kind="body" id="txtModeBody">전신</button>
+          </div>
           <div class="camrow">
             <div class="cambox" id="cambox">
               <video id="cam" autoplay muted playsinline></video>
+              <!-- 카메라가 꺼져 있을 때 — 까만 칸 대신 켜는 단추 (켜지면 .live 가 걷는다) -->
+              <div class="blank dark" id="camIdle"><img src="/assets/pibo-hello.png" alt=""><button class="btn go" id="camIdleBtn" type="button"></button></div>
               <!-- 웹캠이 없거나 막혔을 때 이 자리에 이유를 적는다 (팝업 대신) -->
               <div id="camMsg" style="position:absolute;inset:0;padding:14px;display:none;
                    align-items:center;justify-content:center;text-align:center;
@@ -352,7 +357,7 @@
               <div class="hint" id="txtQ2Upload">
                 사진 파일이나 압축파일(zip)로도 넣을 수 있어요. 클래스 카드의 버튼을 눌러 주세요.
               </div>
-              <div class="privacy"><span class="lock">&#128274;</span>
+              <div class="privacy"><svg class="lock" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
                 <span id="txtPrivacy">찍은 사진은 이 컴퓨터 밖으로 나가지 않아요. 인터넷 없이 여기서만 학습해요.</span>
               </div>
             </div>
@@ -839,8 +844,8 @@
           '<div class="tools">' +
             '<button class="btn sm" data-a="imgs">' + t("addImgs") + '</button>' +
             '<button class="btn sm" data-a="zip">' + t("addZip") + '</button>' +
-            '<button class="btn sm" data-a="clear">' + t("clsClear") + '</button>' +
-            '<button class="btn sm danger" data-a="del">' + t("clsDel") + '</button>' +
+            '<button class="btn sm quiet" data-a="clear" style="margin-left:auto">' + t("clsClear") + '</button>' +
+            '<button class="btn sm quiet danger" data-a="del">' + t("clsDel") + '</button>' +
           '</div>' +
         '</div>';
       el.querySelector("input").addEventListener("change", e => {
@@ -1003,6 +1008,9 @@
     $("txtCamToggle").textContent = t("camOn");
   }
   $("camToggle").addEventListener("click", () => stream ? camOff() : camOn());
+  $("camIdleBtn").addEventListener("click", () => camOn());
+  cam.addEventListener("playing", () => $("cambox").classList.add("live"));
+  cam.addEventListener("emptied", () => $("cambox").classList.remove("live"));
   /* 셸 안의 창이 가려지면 카메라를 끈다. 켜 두었던 것이면 다시 보일 때 켠다 (lib/embed.js).
      학습은 그대로 둔다 — 다른 창에 가 있는 동안 끝나도 된다. */
   let camResume = false;
@@ -1322,7 +1330,7 @@
       const btn = document.createElement("button");
       btn.className = "fold";
       btn.type = "button";
-      btn.innerHTML = "&#9660;";
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
       btn.setAttribute("aria-label", "toggle");
       head.insertBefore(btn, head.firstChild);
 
@@ -2126,7 +2134,7 @@
     set("txtAddClass", t("addClass")); set("txtReset", t("reset")); set("eyeLink", t("eyeLink"));
     set("txtTargetClass", t("targetClass"));
     set("txtHoldShot", t("holdShot")); set("txtOneShot", t("oneShot"));
-    set("txtShotGap", t("shotGap")); set("txtCamToggle", t(stream ? "camOff" : "camOn"));
+    set("txtShotGap", t("shotGap")); set("txtCamToggle", t(stream ? "camOff" : "camOn")); set("camIdleBtn", t("camOn"));
     set("txtEpochs", t("epochs")); set("txtTrain", t("train"));
     set("txtTestOnce", t("testOnce")); set("txtTestLive", t("testLive"));
     set("txtSave", t("save")); set("txtDownload", t("download"));

@@ -17,6 +17,13 @@
   cookie(lang());
   window.addEventListener("storage", function (e) { if (e.key === "vapiLang") cookie(lang()); });
 
+  /* 목소리 이름 — F1 → "여자 1" · "Female 1". 화면마다 다르게 부르지 않게 여기 한 곳에 둔다 */
+  window.EL_voice = function (v) {
+    var m = /^([FM])(\d+)$/.exec(String(v));
+    if (!m) return String(v);
+    return (lang() === "en" ? (m[1] === "F" ? "Female " : "Male ") : (m[1] === "F" ? "여자 " : "남자 ")) + m[2];
+  };
+
   if (!window.fetch || window.__vapiLangFetch) return;
   window.__vapiLangFetch = true;
   var raw = window.fetch.bind(window);

@@ -32,15 +32,14 @@
     button, input { font-family: inherit; color: var(--ink); }
     .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .find { flex: 1 1 260px; max-width: 420px; height: 40px; border: 1px solid var(--line-mid); border-radius: 20px; padding: 0 16px; background: #fff; font-size: .98rem; }
-    .seg { display: inline-flex; border: 1px solid var(--line-mid); border-radius: 20px; overflow: hidden; }
-    .seg button { border: 0; background: #fff; padding: 0 14px; height: 36px; font-size: .9rem; font-weight: 600; cursor: pointer; }
-    .seg button + button { border-left: 1px solid var(--line-mid); }
-    .seg button.on { background: var(--pen-blue); color: #fff; }
+    .top .seg button { min-height: 34px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
     .count { font-size: var(--fs-side, 13px); color: var(--ink-2); margin-left: auto; }
+    .panel .sec { border: 0; padding: 0; }      /* 묶음 제목이 이미 선을 갖고 있다 */
+    .sec + .sec { margin-top: 10px; }
     .sec h2 { font-size: 15px; color: var(--cyan-d); margin: 6px 2px 8px; display: flex; align-items: center; gap: 8px; }
     .sec h2::after { content: ""; flex: 1; height: 1px; background: var(--line); opacity: .5; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
-    .card { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line-mid); border-radius: 14px; background: #fff; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .card { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px 14px; padding: 14px; border: 1px solid var(--line-mid); border-radius: 14px; background: #fff; }
     .card.off { background: #f7f3ea; }
     .card .g { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff; flex: 0 0 auto; background: var(--cyan); }
     .card .g svg { width: 28px; height: 28px; }
@@ -49,12 +48,15 @@
     .card .t { flex: 1; min-width: 0; }
     .card .t b { display: block; font-size: var(--fs-name, 16px); }
     .card .t small { display: block; font-size: var(--fs-side, 13px); color: var(--ink-2); }
-    .card .act { flex: 0 0 auto; }
-    .pill { height: 36px; min-width: 76px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line-mid); background: #fff; font-size: .9rem; font-weight: 700; cursor: pointer; }
+    .card .act { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+    .card .act .open, .card .act .add { flex: 1 1 auto; }
+    .pill { height: 36px; min-width: 76px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--line-mid); background: #fff; font-size: .9rem; font-weight: 700; cursor: pointer; }
     .pill.add { background: var(--pen-blue); border-color: var(--pen-blue-d); color: #fff; }
-    .pill.rm { color: var(--pen-red); border-color: var(--pen-red); }
-    .pill.open { border-color: var(--cyan); color: var(--cyan-d); }
-    .core { font-size: 12px; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+    .pill:hover { background: var(--hover-bg); }
+    .pill.add:hover { background: var(--pen-blue-d); }
+    .pill.rm { color: var(--danger); }
+    .pill.open { color: var(--accent-d); }
+    .core { font-size: 13px; color: var(--ink-2); padding: 0 10px; white-space: nowrap; }
     .note { font-size: var(--fs-side, 13px); color: var(--ink-2); }
     .none { padding: 20px 4px; color: var(--ink-2); }
   </style>

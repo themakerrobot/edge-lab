@@ -205,14 +205,14 @@
 
   var CSS = [
     ".el-err{margin:8px 0 4px;padding:10px 12px;border:1.5px solid #e5484d;border-left-width:6px;border-radius:6px;",
-    "  background:#fff4f3;color:#3a1d1b;font-family:Pretendard,'Malgun Gothic',sans-serif;font-size:.95rem;line-height:1.5;white-space:normal}",
+    "  background:#fff4f3;color:#3a1d1b;font-family:Pretendard,'Malgun Gothic',sans-serif;font-size:.95rem;line-height:1.5;white-space:normal;word-break:keep-all;overflow-wrap:break-word}",
     ".el-err-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:2px}",
     ".el-err-code{background:#e5484d;color:#fff;font-weight:700;font-size:.8rem;padding:1px 8px;border-radius:999px;font-family:Menlo,Consolas,monospace}",
     ".el-err-line{font-size:.85rem;font-weight:700;color:#b42318;background:none;border:1px solid #f2b8b5;border-radius:999px;padding:0 8px;cursor:default}",
     "button.el-err-line{cursor:pointer}button.el-err-line:hover{background:#ffe1de}",
     ".el-err-title{font-weight:700;font-size:1.02rem}",
     ".el-err-src{display:block;margin:4px 0;padding:3px 8px;background:#fff;border:1px dashed #f2b8b5;border-radius:4px;font-family:Menlo,Consolas,monospace;font-size:.88rem;white-space:pre-wrap;color:#3a1d1b}",
-    ".el-err-detail{font-family:Menlo,Consolas,monospace;font-size:.85rem;color:#7a2e2a;word-break:break-all}",
+    ".el-err-detail{font-size:.9rem;color:#7a2e2a;word-break:keep-all;overflow-wrap:anywhere}",
     ".el-err-hint{margin-top:4px}",
     ".el-err-raw{margin-top:6px;font-size:.82rem}.el-err-raw summary{cursor:pointer;color:#7a2e2a}",
     ".el-err-raw pre{margin:4px 0 0;padding:6px 8px;max-height:180px;overflow:auto;background:#2b2f36;color:#ffb4ac;border-radius:4px;white-space:pre-wrap;font-size:.8rem}",

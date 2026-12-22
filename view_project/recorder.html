@@ -113,14 +113,14 @@
             stt: "글자로 바꾸기", sttBusy: "받아 적는 중…", sttFail: "알아듣지 못했어요: ", sttEmpty: "말소리가 들리지 않았어요.",
             ph: "녹음을 글자로 바꾸면 여기에 나와요. 직접 써도 돼요.",
             tts: "다시 읽기", ttsBusy: "목소리 만드는 중…", ttsFail: "읽지 못했어요: ", ttsSave: "읽은 소리 저장", notReady: "AI 가 아직 준비 중이에요.",
-            slow: "느리게", normal: "보통", fast: "빠르게", voice: "목소리 {v}" },
+            slow: "느리게", normal: "보통", fast: "빠르게" },
       en: { title: "Recorder", lang: "한", q1: "Record", q2: "To text · read aloud",
             hintIdle: "Press the red button and talk. Press again to stop (up to 30 s).", hintRec: "Recording… press again to stop",
             micFail: "The mic cannot be used — check it in Settings.", take: "Take {n}",
             stt: "Turn into text", sttBusy: "Writing it down…", sttFail: "Could not understand: ", sttEmpty: "No speech was heard.",
             ph: "The text of your recording shows up here. You can type too.",
             tts: "Read aloud", ttsBusy: "Making the voice…", ttsFail: "Could not read: ", ttsSave: "Save the voice", notReady: "The AI is still loading.",
-            slow: "Slow", normal: "Normal", fast: "Fast", voice: "Voice {v}" }
+            slow: "Slow", normal: "Normal", fast: "Fast" }
     };
     function t(k) { return I18N[LANG][k] !== undefined ? I18N[LANG][k] : I18N.ko[k]; }
     function $(id) { return document.getElementById(id); }
@@ -234,10 +234,10 @@
       fetch("/speech/voices").then(function (r) { return r.json(); }).then(function (j) {
         var d = (j && j.data) || {};
         var list = d.voices && d.voices.length ? d.voices : ["F1"];
-        $("voice").innerHTML = list.map(function (v) { return '<option value="' + v + '">' + t("voice").replace("{v}", v) + "</option>"; }).join("");
+        $("voice").innerHTML = list.map(function (v) { return '<option value="' + v + '">' + EL_voice(v) + "</option>"; }).join("");
         var want = ""; try { want = localStorage.getItem("vapi-voice") || ""; } catch (e) {}
         $("voice").value = list.indexOf(want) >= 0 ? want : (d.default || list[0]);
-      }).catch(function () { $("voice").innerHTML = '<option value="F1">' + t("voice").replace("{v}", "F1") + "</option>"; });
+      }).catch(function () { $("voice").innerHTML = '<option value="F1">' + EL_voice("F1") + "</option>"; });
     }
     $("ttsBtn").addEventListener("click", function () {
       var text = $("text").value.trim();

@@ -33,7 +33,8 @@
     .panel-body { gap: 10px; }
 
     /* 무대 — 거울처럼 보이는 영상 + 상자 · 이름 */
-    .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 58vh; align-self: center; flex: 0 0 auto;
+    /* 언제나 4:3 — 높이만 막으면(max-height) 넓적해져 영상 위아래가 잘리고, 4:3 으로 계산한 얼굴 상자가 얼굴과 어긋난다 */
+    .stage { position: relative; width: min(100%, calc(58vh * 4 / 3)); aspect-ratio: 4 / 3; align-self: center; flex: 0 0 auto;
              background: #1d1f26; border-radius: var(--r-lg); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
              transition: box-shadow .2s; }
     body.live .stage { box-shadow: 0 0 0 3px var(--ok), 0 6px 18px rgba(46, 143, 99, .25); }
@@ -83,11 +84,13 @@
     /* 등록 칸 */
     .field { display: flex; gap: 8px; }
     .field input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line-mid); border-radius: var(--r-sm); font-size: 15px; }
+    .field.two .bigbtn { flex: 1 1 0; }
+    #regMsg:empty { display: none; }
     .bigbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px;
               border-radius: var(--r-sm); border: 1px solid var(--line-mid); background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; }
     .bigbtn.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .bigbtn:disabled { opacity: .5; cursor: not-allowed; }
-    .tip { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+    .tip { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
     #regMsg { font-size: 13px; font-weight: 700; min-height: 20px; }
     #regMsg.ok { color: #1f6b47; } #regMsg.bad { color: var(--danger); }
     .people { border: 1px solid var(--line-mid); border-radius: var(--r-lg); background: #fff; overflow: hidden; flex: 1 1 auto; min-height: 120px;
@@ -105,9 +108,9 @@
                      border-radius: 6px; cursor: pointer; }
     .person button:hover { background: #fdecea; }
     .files { display: flex; flex-wrap: wrap; gap: 6px; }
-    .files .bigbtn { height: 34px; font-size: 12.5px; padding: 0 10px; }
+    .files .bigbtn { height: 36px; font-size: 13px; padding: 0 12px; }
     #clearAll { color: var(--danger); }
-    .note { font-size: 12px; color: #6b6255; background: #f6f3ed; border-radius: var(--r-sm); padding: 8px 10px; line-height: 1.5; }
+    .note { font-size: 13px; color: #6b6255; background: #f6f3ed; border-radius: var(--r-sm); padding: 8px 10px; line-height: 1.5; }
     .warn { font-size: 13px; color: #8a3a12; background: #fdf0e6; border: 1px solid #f2cfb4; border-radius: var(--r-sm); padding: 8px 10px; }
     .warn[hidden] { display: none; }
     @media (max-width: 1023px) { .panel, .panel-body { overflow: visible; } .panel.reg { min-width: 0; } }
@@ -170,9 +173,9 @@
         <div class="warn" id="noModel" hidden></div>
         <div class="field">
           <input type="text" id="regName" maxlength="30" autocomplete="off">
-          <button class="bigbtn btn-primary" id="regBtn" type="button"></button>
         </div>
-        <div class="field">
+        <div class="field two">
+          <button class="bigbtn btn-primary" id="regBtn" type="button"></button>
           <button class="bigbtn" id="regPhoto" type="button"></button>
           <input type="file" id="regFile" accept="image/*" hidden>
         </div>
@@ -209,7 +212,6 @@
             noFace: "얼굴이 보이지 않아요.", camFirst: "카메라를 켜면 여기에 얼굴마다 정보가 나와요.",
             ageGuess: "약 {n}살", guess: "AI 짐작", cm: "{n}cm", maskOn: "마스크 씀", maskOff: "마스크 안 씀",
             similar: "닮은 정도", speak: "말하기", speakDef: "[이름] 안녕하세요!", speakPh: "[이름] 자리에 알아본 이름이 들어가요",
-            voice: "목소리 {v}",
             namePh: "이름 (예: 지민)", reg: "지금 화면으로 등록", regPhoto: "사진으로 등록",
             regNeedName: "이름을 먼저 적어 주세요.", regNeedCam: "카메라를 켜거나 사진으로 등록해 주세요.",
             regOk: "'{name}' 을(를) 등록했어요 ({c}번째)", regBusy: "등록하는 중…",
@@ -231,7 +233,6 @@
             noFace: "No face is visible.", camFirst: "Turn on the camera to see info for each face here.",
             ageGuess: "about {n}", guess: "AI guess", cm: "{n} cm", maskOn: "mask on", maskOff: "no mask",
             similar: "match", speak: "Speak", speakDef: "Hello, [name]!", speakPh: "[name] is replaced with the recognised name",
-            voice: "Voice {v}",
             namePh: "Name (e.g. Mina)", reg: "Register from camera", regPhoto: "Register from a photo",
             regNeedName: "Type a name first.", regNeedCam: "Turn on the camera or register from a photo.",
             regOk: "Registered '{name}' ({c})", regBusy: "Registering…",
@@ -459,10 +460,10 @@
     function fillVoices() {
       fetch("/speech/voices").then(function (r) { return r.json(); }).then(function (j) {
         var d = (j && j.data) || {}, list = d.voices && d.voices.length ? d.voices : ["F1"];
-        $("voice").innerHTML = list.map(function (v) { return '<option value="' + esc(v) + '">' + esc(fill(t("voice"), { v: v })) + "</option>"; }).join("");
+        $("voice").innerHTML = list.map(function (v) { return '<option value="' + esc(v) + '">' + esc(EL_voice(v)) + "</option>"; }).join("");
         var want = ""; try { want = localStorage.getItem("vapi-voice") || ""; } catch (e) {}
         $("voice").value = list.indexOf(want) >= 0 ? want : (d.default || list[0]);
-      }).catch(function () { $("voice").innerHTML = '<option value="F1">' + esc(fill(t("voice"), { v: "F1" })) + "</option>"; });
+      }).catch(function () { $("voice").innerHTML = '<option value="F1">' + esc(EL_voice("F1")) + "</option>"; });
     }
     try {
       $("speakText").value = localStorage.getItem("face-speak-text") || t("speakDef");

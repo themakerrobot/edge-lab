@@ -78,11 +78,26 @@
     .chk .key { font-weight:700; flex:0 0 150px; }
     .chk .detail { color:var(--ink-2); font-size:.84rem; word-break:break-all; }
     .chk.no .detail { color:var(--pen-red); }
+    /* 설정 한 줄 — [이름 | 단추] 아래에 설명 */
+    .set { padding:12px 0 2px; display:grid; grid-template-columns:96px minmax(0, 1fr); gap:6px 12px; align-items:center; }
+    .set > b { font-size:14px; }
+    .set > .hint, .set > #verBox { grid-column:2; }
+    .set > .hint { font-size:13px; }
+    .set .ctl { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+    .set .btn { min-height:36px; padding:0 14px; font-size:13.5px; }
+    #userName { width:16ch; min-height:36px; font-size:14px; }
+    #wsPath { flex:1 1 200px; min-width:0; min-height:36px; line-height:34px; padding:0 11px; font-size:13px; background:var(--surface-2);
+              border:1px solid var(--line-soft); border-radius:var(--r-sm); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #verBox { font-family:var(--font-mono); font-size:12.5px; color:var(--ink-2); white-space:pre-wrap; line-height:1.6;
+              background:var(--surface-2); border-radius:var(--r-sm); padding:8px 11px; }
+    /* 오른쪽 묶음 제목 — 문항 번호가 있는 것과 없는 것이 같은 줄에서 시작한다 */
+    .sub-t { font-size:14px; font-weight:700; margin-bottom:4px; }
     .camwrap { border:1px solid var(--line-mid); border-radius: var(--r-sm); overflow:hidden; background:#000; max-width:320px; }
     .camwrap video { width:100%; display:block; aspect-ratio:4/3; object-fit:cover; }
     /* 목록 */
     table { width:100%; border-collapse:collapse; font-size:.9rem; }
-    th, td { border-bottom:1px dashed var(--line); padding:7px 6px; text-align:left; }
+    th, td { border-bottom:1px solid var(--line-soft); padding:7px 6px; text-align:left; }
+    tr:last-child td { border-bottom:0; }
     th { color:var(--ink-2); font-weight:700; font-size:.82rem; }
     td .lbl { color:var(--ink-2); font-size:0.82rem; }
     .empty { color:var(--ink-2); font-size:.88rem; padding:10px 0; }
@@ -103,7 +118,7 @@
     .rep .big { display:flex; align-items:center; gap:8px; margin-bottom: var(--sp-1, 4px); }
     .rep .big .pb { flex:1 1 auto; height:16px; background:#e6eef6; border-radius:8px; overflow:hidden; }
     .rep .big .pb > i { display:block; height:100%; background:var(--pen-blue); }
-    .rep .big .n { flex:0 0 96px; font-weight:800; color:var(--pen-blue-d);
+    .rep .big .n { flex:0 0 auto; min-width:96px; white-space:nowrap; font-weight:800; color:var(--pen-blue-d);
                    font-variant-numeric:tabular-nums; }
     .rep .row { display:flex; align-items:center; gap:8px; margin:var(--sp-1, 4px) 0; }
     .rep .row .nm { flex:0 0 110px; font-size:.86rem; text-align:right;
@@ -111,7 +126,7 @@
     .rep .row .pb { flex:1 1 auto; height:11px; background:#e6eef6; border-radius:6px; overflow:hidden; }
     .rep .row .pb > i { display:block; height:100%; background:var(--cyan); }
     .rep .row.bad .pb > i { background:var(--pen-red); }
-    .rep .row .sc { flex:0 0 118px; font-size:0.82rem; color:var(--ink-2); }
+    .rep .row .sc { flex:0 0 148px; white-space:nowrap; font-size:0.82rem; color:var(--ink-2); }
 
     .mini { display:flex; align-items:flex-end; gap:3px; height:54px; margin-top:6px; }
     .mini div { flex:1 1 0; background:var(--cyan); border-radius:2px 2px 0 0; min-height:2px; }
@@ -168,91 +183,61 @@
           수업 시작 5분 전에 한 번 눌러 주세요. 모델·디바이스·저장 폴더·웹캠을 한꺼번에 확인합니다.
         </div>
         <div class="checks" id="checks"><div class="empty" id="txtNotRun">아직 점검하지 않았어요.</div></div>
-        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <b style="font-size:.9rem;" id="txtSndTitle">소리</b>
-            <button class="btn" id="sndTest" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtSndTest">소리 시험</span></button>
-            <button class="btn" id="sndOpen" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtSndOpen">윈도우 소리 설정 열기</span></button>
-            <span class="hint" id="txtSndHint" style="margin:0;">
-              소리가 안 들리면 윈도우 기본 장치가 모니터로 잡혀 있을 수 있어요.</span>
+        <!-- 한 줄 = [이름 | 단추 · 설명]. 이름끼리, 단추끼리 세로로 줄이 맞는다 -->
+        <div class="sec set">
+          <b id="txtSndTitle">소리</b>
+          <div class="ctl">
+            <button class="btn" id="sndTest"><span id="txtSndTest">소리 시험</span></button>
+            <button class="btn" id="sndOpen"><span id="txtSndOpen">윈도우 소리 설정 열기</span></button>
           </div>
-
-          <!-- 마이크 — 소리 줄과 같은 모양. 3초 녹음해서 바로 되들려준다. -->
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
-            <b style="font-size:.9rem;" id="txtMicTitle">마이크</b>
-            <button class="btn" id="micTest" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtMicTest">마이크 시험</span></button>
-            <button class="btn" id="micOpen" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtMicOpen">윈도우 마이크 설정 열기</span></button>
-            <span class="hint" id="txtMicHint" style="margin:0;">
-              말한 것을 그대로 들려줘요. 안 들리면 옆 단추로 설정을 열어요.</span>
-          </div>
+          <span class="hint" id="txtSndHint">소리가 안 들리면 윈도우 기본 장치가 모니터로 잡혀 있을 수 있어요.</span>
         </div>
-
-        <div style="margin-top:var(--sp-2, 8px);padding-top:var(--sp-2, 8px);border-top:1px dashed var(--line);">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <b style="font-size:.9rem;" id="txtNameTitle">이름</b>
-            <input id="userName" maxlength="40" placeholder="이름"
-                   style="font-family:inherit;font-size:.86rem;padding:4px 8px;width:14ch;
-                          border:1px solid var(--line-mid);border-radius: var(--r-sm);background:#fff;">
-            <button class="btn" id="nameSave" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtNameSave">저장</span></button>
-            <span class="hint" id="txtNameHint" style="margin:0;">
-              만든 것에 이름을 남길 때 써요. 비우면 이 컴퓨터의 로그인 이름을 씁니다.</span>
+        <!-- 마이크 — 3초 녹음해서 바로 되들려준다. -->
+        <div class="sec set">
+          <b id="txtMicTitle">마이크</b>
+          <div class="ctl">
+            <button class="btn" id="micTest"><span id="txtMicTest">마이크 시험</span></button>
+            <button class="btn" id="micOpen"><span id="txtMicOpen">윈도우 마이크 설정 열기</span></button>
           </div>
+          <span class="hint" id="txtMicHint">말한 것을 그대로 들려줘요. 안 들리면 옆 단추로 설정을 열어요.</span>
         </div>
-
-        <div style="margin-top:var(--sp-2, 8px);padding-top:var(--sp-2, 8px);border-top:1px dashed var(--line);">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <b style="font-size:.9rem;" id="txtWsTitle">작업 폴더</b>
-            <code id="wsPath" style="font-size:.82rem;background:#fff;border:1px solid var(--line);
-                  border-radius:3px;padding:2px 8px;max-width:46ch;overflow:hidden;
-                  text-overflow:ellipsis;white-space:nowrap;">—</code>
-            <button class="btn" id="wsOpen" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtWsOpen">폴더 열기</span></button>
-            <button class="btn" id="wsChange" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtWsChange">바꾸기</span></button>
-            <span class="hint" id="txtWsHint" style="margin:0;">
-              만든 작품·가르친 AI·기록이 모두 이 폴더에 있어요. 통째로 옮기거나 USB 에 담아
-              다른 컴퓨터에서 불러오면 하던 작업을 이어서 할 수 있어요.</span>
+        <div class="sec set">
+          <b id="txtNameTitle">이름</b>
+          <div class="ctl">
+            <input id="userName" maxlength="40" placeholder="이름">
+            <button class="btn" id="nameSave"><span id="txtNameSave">저장</span></button>
           </div>
+          <span class="hint" id="txtNameHint">만든 것에 이름을 남길 때 써요. 비우면 이 컴퓨터의 로그인 이름을 씁니다.</span>
         </div>
-
-        <div style="margin-top:var(--sp-2, 8px);padding-top:var(--sp-2, 8px);border-top:1px dashed var(--line);">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <b style="font-size:.9rem;" id="txtMdTitle">모델 폴더</b>
-            <button class="btn" id="mdOpen" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtMdOpen">모델 폴더 열기</span></button>
-            <span id="mdCount" class="hint" style="margin:0;"></span>
-            <span class="hint" id="txtMdHint" style="margin:0;">
-              easydetect-lab 에서 학습한 모델 파일(.onnx)을 여기에 넣으면
-              블록의 모델 목록과 파이썬 models() 에 바로 나와요.</span>
+        <div class="sec set">
+          <b id="txtWsTitle">작업 폴더</b>
+          <div class="ctl">
+            <code id="wsPath">—</code>
+            <button class="btn" id="wsOpen"><span id="txtWsOpen">폴더 열기</span></button>
+            <button class="btn" id="wsChange"><span id="txtWsChange">바꾸기</span></button>
           </div>
+          <span class="hint" id="txtWsHint">만든 작품·가르친 AI·기록이 모두 이 폴더에 있어요. 통째로 옮기거나 USB 에 담아
+            다른 컴퓨터에서 불러오면 하던 작업을 이어서 할 수 있어요.</span>
         </div>
-
-        <div style="margin-top:var(--sp-2, 8px);padding-top:var(--sp-2, 8px);border-top:1px dashed var(--line);">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <b style="font-size:.9rem;" id="txtHcTitle">밝은 곳 모드</b>
-            <button class="btn" id="hcToggle" style="padding:5px 12px;font-size:.86rem;">
-              <span id="txtHcBtn">켜기</span></button>
-            <span class="hint" id="txtHcHint" style="margin:0;">
-              창가나 조명이 밝은 곳에서 글씨가 흐릴 때 켜세요. 색이 진해집니다.</span>
+        <div class="sec set">
+          <b id="txtMdTitle">모델 폴더</b>
+          <div class="ctl">
+            <button class="btn" id="mdOpen"><span id="txtMdOpen">모델 폴더 열기</span></button>
+            <span id="mdCount" class="hint"></span>
           </div>
+          <span class="hint" id="txtMdHint">easydetect-lab 에서 학습한 모델 파일(.onnx)을 여기에 넣으면
+            블록의 모델 목록과 파이썬 models() 에 바로 나와요.</span>
         </div>
-
-        <div style="margin-top:12px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <b style="font-size:.9rem;" id="txtVerTitle">설치 버전</b>
-            <button class="btn" id="verCopy" style="margin-left:auto;padding:4px 9px;font-size:.82rem;">
-              <span id="txtVerCopy">복사</span></button>
-          </div>
-          <div class="hint" id="txtVerHint" style="margin:4px 0 6px;">
-            문제가 생겼을 때 예전과 무엇이 달라졌는지 비교하는 데 씁니다.
-          </div>
-          <div id="verBox" style="font-family:Menlo,Consolas,ui-monospace,monospace;
-               font-size:0.82rem;color:var(--ink-2);white-space:pre-wrap;line-height:1.6;">—</div>
+        <div class="sec set">
+          <b id="txtHcTitle">밝은 곳 모드</b>
+          <div class="ctl"><button class="btn" id="hcToggle"><span id="txtHcBtn">켜기</span></button></div>
+          <span class="hint" id="txtHcHint">창가나 조명이 밝은 곳에서 글씨가 흐릴 때 켜세요. 색이 진해집니다.</span>
+        </div>
+        <div class="sec set">
+          <b id="txtVerTitle">설치 버전</b>
+          <div class="ctl"><button class="btn" id="verCopy"><span id="txtVerCopy">복사</span></button></div>
+          <span class="hint" id="txtVerHint">문제가 생겼을 때 예전과 무엇이 달라졌는지 비교하는 데 씁니다.</span>
+          <div id="verBox">—</div>
         </div>
         <div class="camwrap" id="camwrap" style="display:none;">
           <video id="cam" autoplay muted playsinline></video>
@@ -272,15 +257,15 @@
       </div>
       <div class="panel-body">
         <div id="modelSection">
-          <div class="hint" id="txtModelsTitle" style="margin-bottom:6px;">만든 AI</div>
+          <div class="sub-t" id="txtModelsTitle">만든 AI</div>
           <table id="modelTable"></table>
         </div>
-        <div id="projSection">
-          <div class="hint" id="txtWorksTitle" style="margin-bottom:6px;">저장된 작품 (사진 포함)</div>
+        <div id="projSection" class="sec">
+          <div class="sub-t" id="txtWorksTitle">저장된 작품 (사진 포함)</div>
           <table id="projTable"></table>
         </div>
 
-        <div id="reportSection">
+        <div id="reportSection" class="sec">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
             <span class="q"><span class="qnum">3</span><span class="qtext" id="txtQ3">학습 결과 도표</span></span>
             <button class="btn sm" id="printReportBtn" style="margin-left:auto;">
@@ -290,7 +275,7 @@
           <div id="reports" style="margin-top:10px;"></div>
         </div>
 
-        <div id="statSection">
+        <div id="statSection" class="sec">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
             <span class="q"><span class="qnum">4</span><span class="qtext" id="txtQ4">사용 통계</span></span>
             <span class="hint" id="statSince" style="margin-left:auto;"></span>
@@ -894,7 +879,7 @@
           '<span class="pb"><i style="width:' + (a * 100).toFixed(1) + '%"></i></span>' +
           '<span class="sc">' + (c.total ? Math.round(a * 100) + "% (" + c.correct + "/" + c.total + ")"
                                          : "—") +
-          ' · ' + (c.samples || 0) + t("rSamples") + '</span></div>';
+          ' · ' + t("rSamples") + ' ' + (c.samples || 0) + (LANG === "en" ? "" : "장") + '</span></div>';
       }).join("");
       return '<div class="rep">' +
         '<div class="rh"><b>' + esc(m.title) + '</b>' +
@@ -914,7 +899,8 @@
   const hms = sec => {
     sec = Math.round(sec || 0);
     const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
-    return h ? (h + "h " + m + "m") : (m ? (m + "m") : (sec + "s"));
+    const u = LANG === "en" ? ["h ", "m", "s"] : ["시간 ", "분", "초"];
+    return h ? (h + u[0] + m + u[1]) : (m ? (m + u[1]) : (sec + u[2]));
   };
   const evLabel = k => (I18N[LANG].evName && I18N[LANG].evName[k]) || k;
   const pgLabel = k => (I18N[LANG].pgName && I18N[LANG].pgName[k]) || k;
@@ -947,7 +933,7 @@
     if (d.pages.length) {
       html += '<div class="rep"><div class="rh"><b>' + t("stPages") + '</b></div>' +
         bars(d.pages.map(p => ({ k: pgLabel(p.page), v: p.seconds,
-                                 t: hms(p.seconds) + " · " + p.opens + "×" }))) + '</div>';
+                                 t: hms(p.seconds) + " · " + p.opens + (LANG === "en" ? "×" : "번") }))) + '</div>';
     }
     const evs = Object.keys(d.events || {});
     if (evs.length) {

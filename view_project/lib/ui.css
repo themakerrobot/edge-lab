@@ -377,6 +377,60 @@ button svg.ic, .btn svg.ic { width: 16px; height: 16px; flex: 0 0 auto; }
 ::-webkit-scrollbar-thumb:hover { background-color: #bfb39f; }
 ::-webkit-scrollbar-track { background: transparent; }
 
+/* ===========================================================================
+   다듬기 3 (261222) — 읽기 · 여백 · 빈 화면
+   =========================================================================== */
+/* 한글은 낱말에서만 줄을 바꾼다 — "만들어 / 요" 처럼 한 글자만 떨어지지 않게.
+   낱말 하나가 칸보다 길면(주소 · 파일 이름) 그때만 끊는다. 코드 칸은 예전대로. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+pre, code, .CodeMirror { word-break: normal; }
+.hint, .sub, .d, p { text-wrap: pretty; }
+.hint:empty { display: none; }
+
+/* 패널 안쪽 — 글과 단추가 테두리에 붙지 않게. 제목 배지와 같은 세로줄에서 시작한다 */
+.panel-body { padding: var(--pad, 10px 12px); gap: var(--gap, 8px); }
+
+/* 칸 안의 묶음 — 가는 실선으로 나눈다(전에는 점선 · 실선이 섞여 있었다). 점선은 "여기에 놓아요" 에만 */
+.sec { border-top: 1px solid var(--line-soft, #e8e1d4); padding-top: 10px; }
+.sec:first-child { border-top: 0; padding-top: 0; }
+
+/* 고르는 칸 — 화살표까지 한 모양 */
+select:not([multiple]) {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a423a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; background-size: 14px;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent, #1f5f7a); }
+::placeholder { color: #857b6d; opacity: 1; }
+
+/* 빈 화면 — 파이보 + 한 줄 + 다음에 할 일. 화면이 비어 있을 때 무엇을 하면 되는지 보여 준다
+     <div class="blank"><img src="/assets/pibo-idea.png" alt=""><b>제목</b><span>설명</span>(단추)</div>
+   .dark 는 까만 칸(무대 · 결과 · 카메라) 위에 놓을 때 */
+.blank {
+  margin: auto; padding: 16px; max-width: 460px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  color: var(--ink-2, #4a423a); font-family: var(--font-ui); font-size: 13.5px; line-height: 1.55; white-space: normal;
+}
+.blank[hidden] { display: none; }
+.blank img { width: 84px; height: auto; margin-bottom: 6px; }
+.blank b { font-size: 16px; font-weight: 700; color: var(--ink, #2a2620); letter-spacing: -.01em; }
+.blank .btn, .blank button { margin-top: 8px; }
+.blank.dark { color: #c9ced4; }
+.blank.dark b { color: #fff; }
+
+/* 눌러서 바로 해 보는 글 조각 */
+.sugs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.sugs button {
+  margin: 0; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-mid, #d5cbb9); border-radius: 999px;
+  background: #fff; color: var(--ink, #2a2620); font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: background-color .12s, border-color .12s;
+}
+.sugs button:hover { background: var(--accent-bg, #e9f2f6); border-color: var(--accent, #1f5f7a); }
+
+/* 움직임을 줄이도록 정한 컴퓨터에서는 움직이지 않는다 */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
 /* 밝은 곳 모드 — 가는 선을 다시 굵고 진하게 */
 html.hc .panel { border-width: 2px; border-color: var(--line-d, #2e281c); box-shadow: none; }
 html.hc .panel-head { border-bottom-width: 2px; border-bottom-color: var(--line, #7a6f5d); }
